@@ -38,3 +38,10 @@ jobs:
           path: public
       - id: deploy
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Attente avant nouvelle tentative
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - name: Nouvelle tentative de publication
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
