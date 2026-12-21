@@ -81,8 +81,8 @@ par ville et par jour, puis comparées au résultat officiel (score de Brier). R
 
 ### Version site internet
 `src/publish_site.py` fait un relevé et génère une page statique dans `public/`. Le workflow `.github/workflows/site.yml`
-le lance environ toutes les 20 minutes, publie la page sur GitHub Pages et enregistre l'historique dans `track/` : chaque
-ajout est daté par un commit. Les prix du site ont donc un retard de 20 minutes ou plus.
+le lance environ toutes les 15 minutes (GitHub peut prendre du retard) et à chaque envoi de code, publie la page sur GitHub Pages et enregistre l'historique dans `track/` : chaque
+ajout est daté par un commit. Les prix du site ont donc un retard de 15 minutes ou plus.
 
 ## Limites
 - Une seule période de test (18 mois). Aucun avantage démontré contre un prix de marché : la simulation en direct commence le 21/12/2026.
