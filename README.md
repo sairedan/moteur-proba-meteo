@@ -98,3 +98,8 @@ ajout est daté par un commit. Les prix du site ont donc un retard de 20 minutes
 .venv\Scripts\python src\nightly.py      # prévisions, recalibration, évaluation, tableau de bord
 .venv\Scripts\python -m pytest tests
 ```
+
+## Sources des données
+Prévisions : [Open-Meteo](https://open-meteo.com) (CC BY 4.0). Relevés METAR et rapports CLI :
+[Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu). Prix : API publique Kalshi, lecture seule.
+Projet de recherche personnel : ni conseil, ni incitation à parier.
