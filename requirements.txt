@@ -1,0 +1,7 @@
+httpx
+pandas
+numpy
+scipy
+matplotlib
+scikit-learn
+pytest
