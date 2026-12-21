@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",sans-serif}
 main{max-width:1240px;margin:0 auto;padding:20px}
 header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;margin-bottom:18px}
-h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 12px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 6px}
 .live{display:flex;gap:18px;color:var(--ink2);font-variant-numeric:tabular-nums;font-size:13px;flex-wrap:wrap}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#0aac23;margin-right:6px;animation:p 1.6s infinite}
 .dot.off{background:#eb6263;animation:none}@keyframes p{50%{opacity:.3}}
@@ -38,6 +38,7 @@ input[type=range]{width:180px;accent-color:var(--moteur);vertical-align:middle}l
 <div class="card"><h2>Écarts théoriques du moment</h2>
 <p class="note"><label>Écart minimal, frais compris : <input type="range" id="seuil" min="2" max="30" value="8"> <b id="sv">8</b> points</label></p>
 <div class="scroll" id="signaux"></div></div>
+<div class="card"><h2>Le moteur est-il meilleur que le marché ?</h2><div id="bilan"></div></div>
 <div class="card"><h2>Simulation, sans argent</h2><div id="simu"></div></div>
 <div class="card"><h2>Lire un écart</h2><ul class="note">
 <li><b>OUI</b> : le moteur juge la tranche plus probable que son prix. Le contrat OUI paie 1 $ si le maximum officiel tombe dedans.</li>
@@ -49,7 +50,8 @@ input[type=range]{width:180px;accent-color:var(--moteur);vertical-align:middle}l
 <script>
 const $=s=>document.getElementById(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const pc=x=>x==null?'–':Math.round(x*100)+' %',pts=x=>x==null?'–':(x>0?'+':'')+Math.round(x*100)+' pts',n1=x=>x.toFixed(1).replace('.',',');
-let D=null,ville=null,dec=null,old={},last=0;
+const SITE=!['127.0.0.1','localhost'].includes(location.hostname);let D=null,ville=null,dec=null,old={},last=0;
+const duree=s=>s<120?Math.max(0,Math.round(s))+' s':Math.round(s/60)+' min';
 const dateFr=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 const mid=c=>c.bid==null||c.ask==null?null:(c.bid+c.ask)/2;
 const best=c=>[['OUI',c.ecart_oui],['NON',c.ecart_non]].filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1])[0];
@@ -75,23 +77,32 @@ function rendu(){if(!D||!D.villes.length||dec===null)return;
   j.contrats.forEach(c=>{const m=mid(c),b=E('div');[['a',c.proba,'Moteur'],['m',m||0,'Marché']].forEach(([k,p,n])=>{const x=E('div','bar '+k);x.style.width=Math.max(p/max*100,.6)+'%';x.title=n+' : '+pc(p);b.append(x)});
    const tr=E('tr',old[c.ticker]!==undefined&&old[c.ticker]!==m?'flash':'');t.append(row(tr,[[c.contrat],[b,'b'],[pc(c.proba),'r'],[pc(m),'r'],[pc(c.ask)+' / '+pc(c.bid),'r'],[spark(c.hist)]]))});
   const s=E('div','scroll');s.append(t);d.append(s)}
- signaux();simu()}
-function signaux(){const s=+$('seuil').value/100;$('sv').textContent=$('seuil').value;const L=[];
- D.villes.forEach(v=>v.jours.forEach(j=>{if(j.decalage)j.contrats.forEach(c=>{const b=best(c);if(b&&b[1]>=s&&(c.volume||0)>=D.volume_min)L.push([v,j,c,b])})}));L.sort((a,b)=>b[3][1]-a[3][1]);
- if(!L.length){const ouvert=D.villes.some(v=>v.jours.some(j=>j.decalage&&j.contrats.length));$('signaux').replaceChildren(E('p','note',ouvert?'Aucun écart au-dessus du seuil.':"Les marchés de demain ne sont pas encore ouverts. Les écarts s'afficheront dès les premiers prix."));return}
- const t=tableau([['Ville'],['Jour'],['Contrat'],['Selon le moteur'],['Moteur','r'],['Prix payé','r'],['Écart net','r']]);
- L.forEach(([v,j,c,b])=>{const o=b[0]==='OUI';t.append(row(E('tr'),[[v.nom],[dateFr(j.date)],[c.contrat],[E('span','sig',b[0]+' sous-coté')],[pc(o?c.proba:1-c.proba),'r'],[pc(o?c.ask:1-c.bid),'r'],[pts(b[1]),'r']]))});$('signaux').replaceChildren(t)}
+ signaux();bilan();simu()}
+function signaux(){const s=+$('seuil').value/100;$('sv').textContent=$('seuil').value;const L=[],J=[];
+ D.villes.forEach(v=>v.jours.forEach(j=>j.contrats.forEach(c=>{const b=best(c);if(b&&b[1]>=s&&(c.volume||0)>=D.volume_min)(j.decalage?L:J).push([v,j,c,b])})));
+ const el=$('signaux'),tab=X=>{X.sort((a,b)=>b[3][1]-a[3][1]);const t=tableau([['Ville'],['Jour'],['Contrat'],['Selon le moteur'],['Moteur','r'],['Prix','r'],['Écart net','r']]);
+  X.forEach(([v,j,c,b])=>{const o=b[0]==='OUI';t.append(row(E('tr'),[[v.nom],[dateFr(j.date)],[c.contrat],[E('span','sig',b[0]+' sous-coté')],[pc(o?c.proba:1-c.proba),'r'],[pc(o?c.ask:1-c.bid),'r'],[pts(b[1]),'r']]))});return t};
+ const ouvert=D.villes.some(v=>v.jours.some(j=>j.decalage&&j.contrats.length));el.replaceChildren(E('h3','','Demain et après-demain (suivis en simulation)'));
+ el.append(L.length?tab(L):E('p','note',ouvert?'Aucun écart au-dessus du seuil.':"Ces marchés ouvrent dans l'après-midi, vers 16h heure de Paris. Les écarts s'afficheront dès les premiers prix."));
+ if(J.length)el.append(E('h3','',"Aujourd'hui (pour information, non comptés)"),E('p','note',"Le marché voit les relevés de la journée, pas le moteur : un gros écart ici signale le plus souvent que le moteur se trompe."),tab(J))}
+function bilan(){const b=D.bilan,el=$('bilan');el.replaceChildren();const h=E('div','hero'),f=x=>x.toFixed(3).replace('.',',');
+ [[b.soldes,'ville-jours notés et soldés'],[b.soldes?f(b.moteur):'–','erreur du moteur'],[b.soldes?f(b.marche):'–','erreur du marché']].forEach(([a,k])=>{const q=E('div');q.append(E('div','n',a),E('div','k',k));h.append(q)});el.append(h);
+ let t="Chaque soir pour le lendemain, toutes les probabilités du moteur et du marché sont notées en même temps, puis comparées au résultat officiel (score de Brier, plus bas = mieux). ";
+ if(!b.soldes)t+=b.notes?b.notes+" ville-jours attendent leur résultat.":"Premier relevé ce soir à partir de 22h, heure de Paris en hiver.";
+ else if(b.marge==null||b.soldes<30)t+="Trop peu de jours pour conclure.";
+ else t+=Math.abs(b.ecart)<b.marge?"Pour l'instant, la différence n'est pas distinguable du hasard.":b.ecart<0?"Sur cet échantillon, le moteur est plus précis que le marché.":"Sur cet échantillon, le marché est plus précis que le moteur.";
+ el.append(E('p','note',t))}
 function simu(){const S=D.simulation,f=S.filter(x=>x.resultat),g=f.reduce((a,x)=>a+ +x.gain,0),el=$('simu');el.replaceChildren();const h=E('div','hero');
  [[S.length,'signaux notés'],[f.length,'soldés'],[f.length?pc(f.filter(x=>x.resultat==='gagné').length/f.length):'–','réussite'],[f.length?(g>0?'+':'')+g.toFixed(2).replace('.',',')+' $':'–','résultat fictif, 1 contrat par signal']].forEach(([a,b])=>{const q=E('div');q.append(E('div','n',a),E('div','k',b));h.append(q)});el.append(h);
  el.append(E('p','note',`Règle fixée d'avance : premier écart net d'au moins ${Math.round(D.seuil*100)} points, avec au moins ${D.volume_min} contrats échangés, sur un marché de demain ou d'après-demain, vu pendant que ce programme tourne. En dessous d'une centaine de contrats soldés, le résultat ne prouve rien.`));
  if(S.length){const t=tableau([['Vu (UTC)'],['Ville'],['Jour'],['Contrat'],['Côté'],['Prix','r'],['Résultat','r']]);S.slice(-12).reverse().forEach(x=>t.append(row(E('tr'),[[x.vu_utc],[x.ville],[x.jour],[x.contrat],[x.cote],[pc(+x.prix),'r'],[x.resultat||'en cours','r']])));const s=E('div','scroll');s.append(t);el.append(s)}}
-async function maj(){try{const r=await fetch('/api/etat');const n=await r.json();if(D)D.villes.forEach(v=>v.jours.forEach(j=>j.contrats.forEach(c=>old[c.ticker]=mid(c))));D=n;last=Date.now();
+async function maj(){try{const r=await fetch(SITE?'etat.json?'+Date.now():'/api/etat');const n=await r.json();if(D)D.villes.forEach(v=>v.jours.forEach(j=>j.contrats.forEach(c=>old[c.ticker]=mid(c))));D=n;last=Date.now();
   if(!ville&&D.villes.length)ville=D.villes[0].cle;
   if(dec===null&&D.villes.length&&D.t_prix)dec=D.villes.some(v=>v.jours.some(j=>j.decalage===1&&j.contrats.length))?1:0;
-  const err=Object.keys(D.erreurs),age=D.t_prix?Date.now()/1000-D.t_prix:null;$('dot').className='dot'+(err.length||age==null||age>90?' off':'');
-  $('etat').textContent=err.length?'source en erreur : '+err.join(', '):!D.villes.length?'chargement des prévisions…':'en direct';rendu()}
+  const err=Object.keys(D.erreurs),age=D.t_prix?Date.now()/1000-D.t_prix:null;$('dot').className='dot'+(err.length||age==null||age>(SITE?7200:90)?' off':'');
+  $('etat').textContent=err.length?'source en erreur : '+err.join(', '):!D.villes.length?'chargement des prévisions…':SITE?'relevés automatiques':'en direct';rendu()}
  catch(e){$('dot').className='dot off';$('etat').textContent='programme arrêté'}}
 $('seuil').oninput=()=>D&&signaux();
-setInterval(()=>{$('horloge').textContent=new Date().toLocaleTimeString('fr-FR');if(D&&D.t_prix)$('prochain').textContent=`prix il y a ${Math.max(0,Math.round(Date.now()/1000-D.t_prix))} s · prévisions ${D.t_prev?new Date(D.t_prev*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'–'}`},1000);
-maj();setInterval(maj,10000);
+setInterval(()=>{$('horloge').textContent=new Date().toLocaleTimeString('fr-FR');if(D&&D.t_prix)$('prochain').textContent=`prix il y a ${duree(Date.now()/1000-D.t_prix)} · prévisions ${D.t_prev?new Date(D.t_prev*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'–'}`},1000);
+maj();setInterval(maj,SITE?60000:10000);
 </script></body></html>

@@ -4,6 +4,8 @@ Usage : python live.py   -> ouvre http://127.0.0.1:8765
 Prix relus toutes les 20 s, prévisions toutes les 30 min. Jours affichés : aujourd'hui, demain, après-demain (glissants).
 Simulation : le premier signal vu sur un contrat de demain ou d'après-demain est noté dans data/journal_simulation.csv
 (1 contrat fictif, prix affiché, frais compris), puis soldé avec le résultat officiel publié par Kalshi.
+Comparaison : la veille à partir de 21h UTC, toutes les probabilités moteur et marché sont notées une fois dans
+data/moteur_vs_marche.csv, puis notées au score de Brier.
 """
 import csv
 import json
@@ -28,6 +30,9 @@ from signals import SEUIL, VOLUME_MIN, contract_prob, fee, gaps, signal
 PORT = 8765
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2"
 JOURNAL = DATA / "journal_simulation.csv"
+COMPAR = DATA / "moteur_vs_marche.csv"
+COLS_CMP = ["releve_utc", "ticker", "ville", "jour", "contrat", "proba_moteur", "prix_marche", "resultat"]
+AVANT_H = 3  # comparaison notée à partir de 21h UTC la veille, une seule fois par ville et par jour
 COLS = ["vu_utc", "ticker", "ville", "jour", "contrat", "cote", "prix", "proba_moteur", "ecart", "resultat", "gain"]
 MOIS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
 
@@ -147,58 +152,105 @@ def snapshot():
             villes.append({"cle": key, "nom": f["nom"], "unite": f["unite"], "kalshi": bool(f["serie"]), "jours": jours,
                            "heure": f"{datetime.now(ZoneInfo(f['tz'])):%H:%M}"})
         return {"villes": villes, "t_prev": STATE["t_prev"], "t_prix": STATE["t_prix"], "seuil": SEUIL, "volume_min": VOLUME_MIN,
-                "erreurs": STATE["erreurs"], "simulation": read_journal()}
+                "erreurs": STATE["erreurs"], "simulation": read_csv(JOURNAL), "bilan": bilan(read_csv(COMPAR))}
 
 
-def read_journal():
-    if not JOURNAL.exists():
+def read_csv(path):
+    if not path.exists():
         return []
-    with open(JOURNAL, encoding="utf-8", newline="") as fh:
+    with open(path, encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh))
 
 
-def write_journal(rows):
-    tmp = JOURNAL.with_suffix(".tmp")
+def write_csv(path, cols, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
     with open(tmp, "w", encoding="utf-8", newline="") as fh:
-        w = csv.DictWriter(fh, COLS)
+        w = csv.DictWriter(fh, cols)
         w.writeheader()
         w.writerows(rows)
-    tmp.replace(JOURNAL)
+    tmp.replace(path)
 
 
-def update_journal():
-    snap, rows = snapshot(), read_journal()
-    seen, n = {r["ticker"] for r in rows}, len(rows)
+def update_tracks():
+    """Note les nouveaux signaux, et une fois par ville et par jour toutes les probabilités moteur / marché."""
+    snap, now = snapshot(), datetime.now(timezone.utc)
+    sig, cmp_ = read_csv(JOURNAL), read_csv(COMPAR)
+    n0, seen, done = (len(sig), len(cmp_)), {r["ticker"] for r in sig}, {(r["ville"], r["jour"]) for r in cmp_}
     for v in snap["villes"]:
         for j in v["jours"]:
-            if j["decalage"] == 0:  # le jour même, le marché voit les relevés : pas de signal
+            if j["decalage"] == 0 or not j["contrats"]:  # le jour même, le marché voit les relevés : rien n'est noté
                 continue
             for c in j["contrats"]:
                 s = signal(c["proba"], c["bid"], c["ask"])
                 if s and (c["volume"] or 0) >= VOLUME_MIN and c["ticker"] not in seen:
                     prix = c["ask"] if s["cote"] == "OUI" else 1 - c["bid"]
-                    rows.append({"vu_utc": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M}", "ticker": c["ticker"], "ville": v["nom"],
-                                 "jour": j["date"], "contrat": c["contrat"], "cote": s["cote"], "prix": round(prix, 4),
-                                 "proba_moteur": round(c["proba"], 4), "ecart": round(s["ecart"], 4), "resultat": "", "gain": ""})
-    if len(rows) != n:
-        with LOCK:
-            write_journal(rows)
+                    sig.append({"vu_utc": f"{now:%Y-%m-%d %H:%M}", "ticker": c["ticker"], "ville": v["nom"],
+                                "jour": j["date"], "contrat": c["contrat"], "cote": s["cote"], "prix": round(prix, 4),
+                                "proba_moteur": round(c["proba"], 4), "ecart": round(s["ecart"], 4), "resultat": "", "gain": ""})
+            ouverture = datetime.fromisoformat(j["date"]).replace(tzinfo=timezone.utc) - timedelta(hours=AVANT_H)
+            if j["decalage"] == 1 and now >= ouverture and (v["nom"], j["date"]) not in done:
+                if all(c["bid"] is not None and c["ask"] is not None for c in j["contrats"]):
+                    cmp_ += [{"releve_utc": f"{now:%Y-%m-%d %H:%M}", "ticker": c["ticker"], "ville": v["nom"], "jour": j["date"],
+                              "contrat": c["contrat"], "proba_moteur": round(c["proba"], 4),
+                              "prix_marche": round((c["bid"] + c["ask"]) / 2, 4), "resultat": ""} for c in j["contrats"]]
+    if len(sig) != n0[0]:
+        write_csv(JOURNAL, COLS, sig)
+    if len(cmp_) != n0[1]:
+        write_csv(COMPAR, COLS_CMP, cmp_)
 
 
-def settle_journal(client):
-    rows, changed = read_journal(), False
-    for r in rows:
-        if r["resultat"] or r["jour"] >= str(datetime.now(timezone.utc).date()):
-            continue
-        res = client.get(f"{KALSHI}/markets/{r['ticker']}").json().get("market", {}).get("result")
-        if res in ("yes", "no"):
+def settle_tracks(client):
+    """Ajoute le résultat officiel publié par Kalshi aux contrats échus."""
+    sig, cmp_, cache = read_csv(JOURNAL), read_csv(COMPAR), {}
+    today = str(datetime.now(timezone.utc).date())
+
+    def result(ticker):
+        if ticker not in cache:
+            r = client.get(f"{KALSHI}/markets/{ticker}")
+            r.raise_for_status()
+            cache[ticker] = r.json().get("market", {}).get("result")
+            time.sleep(0.1)
+        return cache[ticker] if cache[ticker] in ("yes", "no") else None
+
+    changed = [False, False]
+    for r in sig:
+        res = result(r["ticker"]) if not r["resultat"] and r["jour"] < today else None
+        if res:
             gagne = (res == "yes") == (r["cote"] == "OUI")
-            r["resultat"] = "gagné" if gagne else "perdu"
-            r["gain"] = round(gagne - float(r["prix"]) - fee(float(r["prix"])), 4)
-            changed = True
-    if changed:
-        with LOCK:
-            write_journal(rows)
+            r["resultat"], r["gain"] = "gagné" if gagne else "perdu", round(gagne - float(r["prix"]) - fee(float(r["prix"])), 4)
+            changed[0] = True
+    for r in cmp_:
+        res = result(r["ticker"]) if not r["resultat"] and r["jour"] < today else None
+        if res:
+            r["resultat"], changed[1] = res, True
+    if changed[0]:
+        write_csv(JOURNAL, COLS, sig)
+    if changed[1]:
+        write_csv(COMPAR, COLS_CMP, cmp_)
+
+
+def bilan(rows):
+    """Brier moyen par ville-jour soldé, moteur contre marché (prix ramenés à une somme de 1). Plus bas = mieux."""
+    groups = defaultdict(list)
+    for r in rows:
+        groups[r["ville"], r["jour"]].append(r)
+    ecarts, moteur, marche = [], [], []
+    for g in groups.values():
+        if [r["resultat"] for r in g].count("yes") != 1 or any(not r["resultat"] for r in g):
+            continue
+        tot = sum(float(r["prix_marche"]) for r in g)
+        hit = [r["resultat"] == "yes" for r in g]
+        a = sum((float(r["proba_moteur"]) - h) ** 2 for r, h in zip(g, hit))
+        b = sum((float(r["prix_marche"]) / tot - h) ** 2 for r, h in zip(g, hit))
+        moteur.append(a), marche.append(b), ecarts.append(a - b)
+    n = len(ecarts)
+    if not n:
+        return {"notes": len(groups), "soldes": 0}
+    m = sum(ecarts) / n
+    se = (sum((e - m) ** 2 for e in ecarts) / (n - 1) / n) ** 0.5 if n > 1 else None
+    return {"notes": len(groups), "soldes": n, "moteur": sum(moteur) / n, "marche": sum(marche) / n,
+            "ecart": m, "marge": 1.96 * se if se is not None else None}
 
 
 def loop(name, fn, every):
@@ -243,7 +295,7 @@ def step_markets(client):
                     if c["bid"] is not None and c["ask"] is not None:
                         HIST[c["ticker"]].append((now, round((c["bid"] + c["ask"]) / 2, 4)))
     if STATE["forecasts"]:
-        update_journal()
+        update_tracks()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -269,7 +321,7 @@ def main():
     loop("prévisions", step_forecasts, 1800)
     loop("relevés", step_observed, 600)
     loop("prix", step_markets, 20)
-    loop("résultats", settle_journal, 1800)
+    loop("résultats", settle_tracks, 1800)
     print(f"Tableau de bord : http://127.0.0.1:{PORT}  (Ctrl+C pour arrêter)", flush=True)
     webbrowser.open(f"http://127.0.0.1:{PORT}")
     try:

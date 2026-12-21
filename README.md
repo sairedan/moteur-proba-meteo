@@ -75,6 +75,15 @@ Double-clic sur `Tableau de bord en direct.bat` (ou `python src/live.py`), page 
 - Simulation sans argent : premier écart net d'au moins 8 points par contrat (100 contrats échangés au minimum), règle fixée avant toute mesure,
   soldée avec le résultat officiel (`data/journal_simulation.csv`). Aucun ordre n'est envoyé.
 
+### Historique de performance
+La veille à partir de 21h UTC, toutes les probabilités du moteur et du marché sont notées en même temps, une seule fois
+par ville et par jour, puis comparées au résultat officiel (score de Brier). Règle fixée le 21/12/2026, avant le premier relevé.
+
+### Version site internet
+`src/publish_site.py` fait un relevé et génère une page statique dans `public/`. Le workflow `.github/workflows/site.yml`
+le lance environ toutes les 20 minutes, publie la page sur GitHub Pages et enregistre l'historique dans `track/` : chaque
+ajout est daté par un commit. Les prix du site ont donc un retard de 20 minutes ou plus.
+
 ## Limites
 - Une seule période de test (18 mois). Aucun avantage démontré contre un prix de marché : la simulation en direct commence le 21/12/2026.
 - Le max horaire METAR peut manquer un pic bref entre deux relevés.
