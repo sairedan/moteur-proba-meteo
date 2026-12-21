@@ -67,7 +67,7 @@ MODELS = {"ecmwf_ifs025": 0.40, "gfs_seamless": 0.25, "icon_seamless": 0.25, "ge
 def get(url, params, tries=4):
     for i in range(tries):
         r = requests.get(url, params=params, timeout=60)
-        if r.status_code != 429:
+        if r.status_code != 429 and r.status_code < 500:
             break
         time.sleep(10 * (i + 1))
     r.raise_for_status()
@@ -128,7 +128,7 @@ def main():
                 sd *= max(1.0, sd / emos(p1, mu0, s0)[1])
             jours.append([day, round(c(mu), 2), round(sd * k, 2), lead, [round(c(vals[m]), 1) if m in vals else None for m in MODELS]])
         o = [(t, v) for t, v in obs.get(iem, []) if t.astimezone(z).date() == today]
-        e = {"v": ville, "st": key, "u": unit, "verite": truth, "hl": f"{datetime.now(z):%H:%M}", "j": jours, "b1": b1, "b2": b2}
+        e = {"v": ville, "st": key, "u": unit, "verite": truth, "hl": f"{datetime.now(z):%H:%M}", "aujourdhui": str(today), "j": jours, "b1": b1, "b2": b2}
         if o:
             e["obs"] = {"max_c": round((max(v for _, v in o) - 32) * 5 / 9, 1), "n": len(o), "dernier_utc": max(t for t, _ in o).strftime("%d %H:%M")}
         res["s"].append(e)

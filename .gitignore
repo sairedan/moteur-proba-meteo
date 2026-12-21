@@ -8,3 +8,6 @@ results/STATUS.txt
 public/
 
 prive/
+# copies de secours du PC : l'historique public est dans track/
+data/journal_simulation.csv
+data/moteur_vs_marche.csv
