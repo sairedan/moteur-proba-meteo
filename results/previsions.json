@@ -1,0 +1,680 @@
+{
+ "genere_utc": "2026-12-21 10:10",
+ "runs_utc": {
+  "ecmwf": "2026-12-21 00z",
+  "gfs": "2026-12-21 00z"
+ },
+ "stations": [
+  {
+   "ville": "NYC",
+   "station": "KLGA",
+   "unite": "F",
+   "heure_locale": "05:10",
+   "observe_aujourdhui": {
+    "max_c": 6.7,
+    "n": 5,
+    "dernier_utc": "21 09:51"
+   },
+   "jours": [
+    {
+     "date": "2026-12-21",
+     "mu_c": 10.87,
+     "sigma_c": 1.2,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 9.7,
+      "gfs": 9.8,
+      "icon": 10.4,
+      "gem": 10.1
+     }
+    },
+    {
+     "date": "2026-12-22",
+     "mu_c": 7.73,
+     "sigma_c": 1.2,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 5.9,
+      "gfs": 7.3,
+      "icon": 7.1,
+      "gem": 7.7
+     }
+    },
+    {
+     "date": "2026-12-23",
+     "mu_c": 15.62,
+     "sigma_c": 1.33,
+     "lead": "2",
+     "modeles_c": {
+      "ecmwf": 15.0,
+      "gfs": 14.7,
+      "icon": 14.0,
+      "gem": 17.1
+     }
+    }
+   ],
+   "brier": {
+    "lead1": {
+     "emos": 0.736,
+     "bot": 0.766,
+     "clim": 0.934
+    },
+    "lead2": {
+     "emos": 0.764,
+     "bot": 0.793,
+     "clim": 0.935
+    }
+   }
+  },
+  {
+   "ville": "NYC_JFK",
+   "station": "KJFK",
+   "unite": "F",
+   "heure_locale": "05:10",
+   "observe_aujourdhui": {
+    "max_c": 6.7,
+    "n": 5,
+    "dernier_utc": "21 09:51"
+   },
+   "jours": [
+    {
+     "date": "2026-12-21",
+     "mu_c": 11.46,
+     "sigma_c": 1.19,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 9.7,
+      "gfs": 10.1,
+      "icon": 10.2,
+      "gem": 10.7
+     }
+    },
+    {
+     "date": "2026-12-22",
+     "mu_c": 8.24,
+     "sigma_c": 1.19,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 5.9,
+      "gfs": 7.0,
+      "icon": 7.1,
+      "gem": 7.6
+     }
+    },
+    {
+     "date": "2026-12-23",
+     "mu_c": 15.67,
+     "sigma_c": 1.33,
+     "lead": "2",
+     "modeles_c": {
+      "ecmwf": 15.0,
+      "gfs": 14.2,
+      "icon": 13.8,
+      "gem": 15.7
+     }
+    }
+   ],
+   "brier": {
+    "lead1": {
+     "emos": 0.788,
+     "bot": 0.758,
+     "clim": 0.928
+    },
+    "lead2": {
+     "emos": 0.785,
+     "bot": 0.792,
+     "clim": 0.928
+    }
+   }
+  },
+  {
+   "ville": "MIAMI",
+   "station": "KMIA",
+   "unite": "F",
+   "heure_locale": "05:10",
+   "observe_aujourdhui": {
+    "max_c": 21.1,
+    "n": 5,
+    "dernier_utc": "21 09:53"
+   },
+   "jours": [
+    {
+     "date": "2026-12-21",
+     "mu_c": 24.69,
+     "sigma_c": 0.9,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 24.3,
+      "gfs": 23.9,
+      "icon": 24.7,
+      "gem": 21.5
+     }
+    },
+    {
+     "date": "2026-12-22",
+     "mu_c": 25.72,
+     "sigma_c": 0.8,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 25.2,
+      "gfs": 24.6,
+      "icon": 24.7,
+      "gem": 26.4
+     }
+    },
+    {
+     "date": "2026-12-23",
+     "mu_c": 27.46,
+     "sigma_c": 0.73,
+     "lead": "2",
+     "modeles_c": {
+      "ecmwf": 26.7,
+      "gfs": 27.1,
+      "icon": 26.3,
+      "gem": 28.6
+     }
+    }
+   ],
+   "brier": {
+    "lead1": {
+     "emos": 0.65,
+     "bot": 0.794,
+     "clim": 0.826
+    },
+    "lead2": {
+     "emos": 0.648,
+     "bot": 0.735,
+     "clim": 0.825
+    }
+   }
+  },
+  {
+   "ville": "DALLAS",
+   "station": "KDAL",
+   "unite": "F",
+   "heure_locale": "04:10",
+   "observe_aujourdhui": {
+    "max_c": 14.4,
+    "n": 8,
+    "dernier_utc": "21 09:53"
+   },
+   "jours": [
+    {
+     "date": "2026-12-21",
+     "mu_c": 21.51,
+     "sigma_c": 1.21,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 21.3,
+      "gfs": 20.2,
+      "icon": 20.9,
+      "gem": 22.2
+     }
+    },
+    {
+     "date": "2026-12-22",
+     "mu_c": 22.45,
+     "sigma_c": 1.67,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 22.6,
+      "gfs": 19.7,
+      "icon": 22.4,
+      "gem": 24.7
+     }
+    },
+    {
+     "date": "2026-12-23",
+     "mu_c": 17.68,
+     "sigma_c": 1.31,
+     "lead": "2",
+     "modeles_c": {
+      "ecmwf": 18.2,
+      "gfs": 17.3,
+      "icon": 15.9,
+      "gem": 15.8
+     }
+    }
+   ],
+   "brier": {
+    "lead1": {
+     "emos": 0.74,
+     "bot": 0.769,
+     "clim": 0.925
+    },
+    "lead2": {
+     "emos": 0.782,
+     "bot": 0.82,
+     "clim": 0.923
+    }
+   }
+  },
+  {
+   "ville": "SEATTLE",
+   "station": "KSEA",
+   "unite": "F",
+   "heure_locale": "02:10",
+   "observe_aujourdhui": {
+    "max_c": 2.0,
+    "n": 6,
+    "dernier_utc": "21 09:53"
+   },
+   "jours": [
+    {
+     "date": "2026-12-21",
+     "mu_c": 3.82,
+     "sigma_c": 1.06,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 2.3,
+      "gfs": 2.4,
+      "icon": 4.7,
+      "gem": 4.9
+     }
+    },
+    {
+     "date": "2026-12-22",
+     "mu_c": 2.55,
+     "sigma_c": 1.18,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 1.4,
+      "gfs": 0.6,
+      "icon": 4.2,
+      "gem": 1.4
+     }
+    },
+    {
+     "date": "2026-12-23",
+     "mu_c": 5.32,
+     "sigma_c": 1.95,
+     "lead": "2",
+     "modeles_c": {
+      "ecmwf": 4.7,
+      "gfs": 3.7,
+      "icon": 6.9,
+      "gem": 1.4
+     }
+    }
+   ],
+   "brier": {
+    "lead1": {
+     "emos": 0.706,
+     "bot": 0.752,
+     "clim": 0.914
+    },
+    "lead2": {
+     "emos": 0.746,
+     "bot": 0.777,
+     "clim": 0.914
+    }
+   }
+  },
+  {
+   "ville": "TORONTO",
+   "station": "CYYZ",
+   "unite": "C",
+   "heure_locale": "05:10",
+   "observe_aujourdhui": {
+    "max_c": 4.0,
+    "n": 6,
+    "dernier_utc": "21 09:00"
+   },
+   "jours": [
+    {
+     "date": "2026-12-21",
+     "mu_c": 4.92,
+     "sigma_c": 0.96,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 4.0,
+      "gfs": 4.0,
+      "icon": 4.6,
+      "gem": 4.6
+     }
+    },
+    {
+     "date": "2026-12-22",
+     "mu_c": 5.9,
+     "sigma_c": 0.96,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 5.5,
+      "gfs": 5.0,
+      "icon": 5.0,
+      "gem": 5.2
+     }
+    },
+    {
+     "date": "2026-12-23",
+     "mu_c": 11.07,
+     "sigma_c": 1.28,
+     "lead": "2",
+     "modeles_c": {
+      "ecmwf": 10.0,
+      "gfs": 11.8,
+      "icon": 9.6,
+      "gem": 10.6
+     }
+    }
+   ],
+   "brier": {
+    "lead1": {
+     "emos": 0.721,
+     "bot": 0.771,
+     "clim": 0.947
+    },
+    "lead2": {
+     "emos": 0.768,
+     "bot": 0.811,
+     "clim": 0.947
+    }
+   }
+  },
+  {
+   "ville": "LONDON",
+   "station": "EGLC",
+   "unite": "C",
+   "heure_locale": "10:10",
+   "observe_aujourdhui": {
+    "max_c": 8.0,
+    "n": 20,
+    "dernier_utc": "21 09:50"
+   },
+   "jours": [
+    {
+     "date": "2026-12-21",
+     "mu_c": 9.41,
+     "sigma_c": 0.96,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 8.4,
+      "gfs": 9.5,
+      "icon": 9.1,
+      "gem": 9.0
+     }
+    },
+    {
+     "date": "2026-12-22",
+     "mu_c": 8.49,
+     "sigma_c": 0.96,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 8.0,
+      "gfs": 7.8,
+      "icon": 8.6,
+      "gem": 6.9
+     }
+    },
+    {
+     "date": "2026-12-23",
+     "mu_c": 11.9,
+     "sigma_c": 1.08,
+     "lead": "2",
+     "modeles_c": {
+      "ecmwf": 11.9,
+      "gfs": 10.1,
+      "icon": 11.9,
+      "gem": 11.3
+     }
+    }
+   ],
+   "brier": {
+    "lead1": {
+     "emos": 0.688,
+     "bot": 0.719,
+     "clim": 0.935
+    },
+    "lead2": {
+     "emos": 0.734,
+     "bot": 0.76,
+     "clim": 0.935
+    }
+   }
+  },
+  {
+   "ville": "PARIS",
+   "station": "LFPB",
+   "unite": "C",
+   "heure_locale": "11:10",
+   "observe_aujourdhui": {
+    "max_c": 9.0,
+    "n": 22,
+    "dernier_utc": "21 09:30"
+   },
+   "jours": [
+    {
+     "date": "2026-12-21",
+     "mu_c": 9.45,
+     "sigma_c": 0.95,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 8.8,
+      "gfs": 9.5,
+      "icon": 9.2,
+      "gem": 8.2
+     }
+    },
+    {
+     "date": "2026-12-22",
+     "mu_c": 8.85,
+     "sigma_c": 0.95,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 8.5,
+      "gfs": 8.1,
+      "icon": 9.1,
+      "gem": 7.2
+     }
+    },
+    {
+     "date": "2026-12-23",
+     "mu_c": 9.48,
+     "sigma_c": 1.06,
+     "lead": "2",
+     "modeles_c": {
+      "ecmwf": 9.5,
+      "gfs": 7.7,
+      "icon": 9.5,
+      "gem": 8.4
+     }
+    }
+   ],
+   "brier": {
+    "lead1": {
+     "emos": 0.707,
+     "bot": 0.751,
+     "clim": 0.943
+    },
+    "lead2": {
+     "emos": 0.747,
+     "bot": 0.789,
+     "clim": 0.943
+    }
+   }
+  },
+  {
+   "ville": "SEOUL",
+   "station": "RKSI",
+   "unite": "C",
+   "heure_locale": "19:10",
+   "observe_aujourdhui": {
+    "max_c": 3.0,
+    "n": 38,
+    "dernier_utc": "21 09:30"
+   },
+   "jours": [
+    {
+     "date": "2026-12-21",
+     "mu_c": 4.03,
+     "sigma_c": 1.18,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 2.7,
+      "gfs": 5.5,
+      "icon": 1.3,
+      "gem": 3.1
+     }
+    },
+    {
+     "date": "2026-12-22",
+     "mu_c": 7.94,
+     "sigma_c": 1.05,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 6.9,
+      "gfs": 7.8,
+      "icon": 5.5,
+      "gem": 7.1
+     }
+    },
+    {
+     "date": "2026-12-23",
+     "mu_c": 9.68,
+     "sigma_c": 1.09,
+     "lead": "2",
+     "modeles_c": {
+      "ecmwf": 9.1,
+      "gfs": 8.6,
+      "icon": 6.6,
+      "gem": 9.9
+     }
+    }
+   ],
+   "brier": {
+    "lead1": {
+     "emos": 0.804,
+     "bot": 0.856,
+     "clim": 0.929
+    },
+    "lead2": {
+     "emos": 0.812,
+     "bot": 0.866,
+     "clim": 0.928
+    }
+   }
+  },
+  {
+   "ville": "TOKYO",
+   "station": "RJTT",
+   "unite": "C",
+   "heure_locale": "19:10",
+   "observe_aujourdhui": {
+    "max_c": 6.0,
+    "n": 38,
+    "dernier_utc": "21 09:30"
+   },
+   "jours": [
+    {
+     "date": "2026-12-21",
+     "mu_c": 5.82,
+     "sigma_c": 1.02,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 3.6,
+      "gfs": 6.8,
+      "icon": 5.5,
+      "gem": 4.3
+     }
+    },
+    {
+     "date": "2026-12-22",
+     "mu_c": 10.1,
+     "sigma_c": 1.03,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 9.2,
+      "gfs": 9.5,
+      "icon": 10.3,
+      "gem": 7.0
+     }
+    },
+    {
+     "date": "2026-12-23",
+     "mu_c": 11.38,
+     "sigma_c": 1.43,
+     "lead": "2",
+     "modeles_c": {
+      "ecmwf": 11.2,
+      "gfs": 11.3,
+      "icon": 10.9,
+      "gem": 6.4
+     }
+    }
+   ],
+   "brier": {
+    "lead1": {
+     "emos": 0.766,
+     "bot": 0.768,
+     "clim": 0.928
+    },
+    "lead2": {
+     "emos": 0.782,
+     "bot": 0.785,
+     "clim": 0.929
+    }
+   }
+  },
+  {
+   "ville": "LUCKNOW",
+   "station": "VILK",
+   "unite": "C",
+   "heure_locale": "15:40",
+   "observe_aujourdhui": {
+    "max_c": 22.0,
+    "n": 31,
+    "dernier_utc": "21 09:30"
+   },
+   "jours": [
+    {
+     "date": "2026-12-21",
+     "mu_c": 21.97,
+     "sigma_c": 0.95,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 21.6,
+      "gfs": 23.2,
+      "icon": 20.7,
+      "gem": 21.4
+     }
+    },
+    {
+     "date": "2026-12-22",
+     "mu_c": 22.69,
+     "sigma_c": 0.95,
+     "lead": "1",
+     "modeles_c": {
+      "ecmwf": 22.2,
+      "gfs": 24.1,
+      "icon": 21.3,
+      "gem": 23.1
+     }
+    },
+    {
+     "date": "2026-12-23",
+     "mu_c": 24.58,
+     "sigma_c": 1.14,
+     "lead": "2",
+     "modeles_c": {
+      "ecmwf": 24.0,
+      "gfs": 26.1,
+      "icon": 23.5,
+      "gem": 23.6
+     }
+    }
+   ],
+   "brier": {
+    "lead1": {
+     "emos": 0.774,
+     "bot": 0.764,
+     "clim": 0.894
+    },
+    "lead2": {
+     "emos": 0.808,
+     "bot": 0.788,
+     "clim": 0.893
+    }
+   }
+  }
+ ]
+}
