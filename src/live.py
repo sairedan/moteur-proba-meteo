@@ -61,13 +61,28 @@ def params(key, lead):
     return json.loads((RESULTS / f"emos_params_{lead}.json").read_text())[key]
 
 
+def fetch(client, url, params=None, tries=4):
+    """GET avec nouvelles tentatives sur panne passagère (429, 5xx, réseau)."""
+    for i in range(tries):
+        try:
+            r = client.get(url, params=params)
+            if r.status_code != 429 and r.status_code < 500:
+                break
+        except httpx.TransportError:
+            if i == tries - 1:
+                raise
+        if i < tries - 1:
+            time.sleep(3 * 2 ** i)
+    r.raise_for_status()
+    return r
+
+
 def load_forecasts(client):
     out = {}
     for key, nom, serie, st, lat, lon, tz, unit in places():
-        r = client.get("https://api.open-meteo.com/v1/forecast", params={
+        r = fetch(client, "https://api.open-meteo.com/v1/forecast", {
             "latitude": lat, "longitude": lon, "hourly": "temperature_2m", "models": ",".join(MODELS), "timezone": tz,
             "forecast_days": 4, "temperature_unit": "fahrenheit" if unit == "F" else "celsius"})
-        r.raise_for_status()
         h = pd.DataFrame(r.json()["hourly"])
         mx = h.groupby(h["time"].str[:10])[[f"temperature_2m_{m}" for m in MODELS]].max()
         mx.columns = list(MODELS)
@@ -85,10 +100,9 @@ def load_observed(client):
     now = datetime.now(timezone.utc).date()
     a, b = now - timedelta(days=1), now + timedelta(days=2)
     pl = list(places())
-    r = client.get("https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py", params=[
+    r = fetch(client, "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py", [
         *{("station", p[3]) for p in pl}, ("data", "tmpf"), ("year1", a.year), ("month1", a.month), ("day1", a.day),
         ("year2", b.year), ("month2", b.month), ("day2", b.day), ("tz", "Etc/UTC"), ("format", "onlycomma"), ("missing", "M")])
-    r.raise_for_status()
     rows = list(csv.DictReader(r.text.splitlines()))
     out = {}
     for key, _, _, st, _, _, tz, unit in pl:
@@ -113,8 +127,7 @@ def ticker_day(ticker):
 def load_markets(client):
     out = {}
     for _, (serie, *_x) in ms.MARKETS.items():
-        r = client.get(f"{KALSHI}/markets", params={"series_ticker": serie, "status": "open", "limit": 100})
-        r.raise_for_status()
+        r = fetch(client, f"{KALSHI}/markets", {"series_ticker": serie, "status": "open", "limit": 100})
         days = defaultdict(list)
         for m in r.json()["markets"]:
             num = lambda k: float(m[k]) if m.get(k) not in (None, "") else None
@@ -207,8 +220,7 @@ def settle_tracks(client):
 
     def result(ticker):
         if ticker not in cache:
-            r = client.get(f"{KALSHI}/markets/{ticker}")
-            r.raise_for_status()
+            r = fetch(client, f"{KALSHI}/markets/{ticker}")
             cache[ticker] = r.json().get("market", {}).get("result")
             time.sleep(0.1)
         return cache[ticker] if cache[ticker] in ("yes", "no") else None

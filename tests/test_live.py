@@ -8,7 +8,9 @@ import live
 
 
 class FakeClient:
-    def get(self, url):
+    status_code = 200
+
+    def get(self, url, params=None):
         return self
 
     def raise_for_status(self):
@@ -49,3 +51,15 @@ def test_bilan_compares_brier():
     b = live.bilan([row(0.8, 0.5, "yes"), row(0.2, 0.5, "no")])
     assert b["soldes"] == 1 and abs(b["moteur"] - 0.08) < 1e-9 and abs(b["marche"] - 0.5) < 1e-9
     assert live.bilan([row(0.8, 0.5, ""), row(0.2, 0.5, "")]) == {"notes": 1, "soldes": 0}
+
+
+def test_fetch_retries_on_outage(monkeypatch):
+    monkeypatch.setattr(live.time, "sleep", lambda s: None)
+    codes = iter([503, 429, 200])
+
+    class Flaky(FakeClient):
+        def get(self, url, params=None):
+            self.status_code = next(codes)
+            return self
+
+    assert live.fetch(Flaky(), "x").status_code == 200
