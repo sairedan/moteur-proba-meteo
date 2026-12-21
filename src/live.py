@@ -23,7 +23,7 @@ import pandas as pd
 import market_stations as ms
 from config import CITIES, DATA, MODELS, RESULTS
 from engine import bot_mu_sigma, emos_mu_sigma
-from signals import SEUIL, contract_prob, fee, gaps, signal
+from signals import SEUIL, VOLUME_MIN, contract_prob, fee, gaps, signal
 
 PORT = 8765
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2"
@@ -146,7 +146,7 @@ def snapshot():
                 jours.append({"date": day, "decalage": i, **p, "observe": o, "contrats": rows})
             villes.append({"cle": key, "nom": f["nom"], "unite": f["unite"], "kalshi": bool(f["serie"]), "jours": jours,
                            "heure": f"{datetime.now(ZoneInfo(f['tz'])):%H:%M}"})
-        return {"villes": villes, "t_prev": STATE["t_prev"], "t_prix": STATE["t_prix"], "seuil": SEUIL,
+        return {"villes": villes, "t_prev": STATE["t_prev"], "t_prix": STATE["t_prix"], "seuil": SEUIL, "volume_min": VOLUME_MIN,
                 "erreurs": STATE["erreurs"], "simulation": read_journal()}
 
 
@@ -175,7 +175,7 @@ def update_journal():
                 continue
             for c in j["contrats"]:
                 s = signal(c["proba"], c["bid"], c["ask"])
-                if s and c["ticker"] not in seen:
+                if s and (c["volume"] or 0) >= VOLUME_MIN and c["ticker"] not in seen:
                     prix = c["ask"] if s["cote"] == "OUI" else 1 - c["bid"]
                     rows.append({"vu_utc": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M}", "ticker": c["ticker"], "ville": v["nom"],
                                  "jour": j["date"], "contrat": c["contrat"], "cote": s["cote"], "prix": round(prix, 4),

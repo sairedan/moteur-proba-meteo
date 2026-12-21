@@ -19,7 +19,7 @@ def test_journal_records_once_then_settles(tmp_path, monkeypatch):
     monkeypatch.setattr(live, "JOURNAL", tmp_path / "j.csv")
     tz = "America/New_York"
     days = [str(datetime.now(ZoneInfo(tz)).date() + timedelta(days=i)) for i in range(2)]
-    contract = lambda t: [{"ticker": t, "contrat": "50 à 51 °F", "floor": 50, "cap": 51, "bid": 0.20, "ask": 0.22, "volume": 1}]
+    contract = lambda t: [{"ticker": t, "contrat": "50 à 51 °F", "floor": 50, "cap": 51, "bid": 0.20, "ask": 0.22, "volume": 500}]
     monkeypatch.setitem(live.STATE, "forecasts", {"KNYC": {"nom": "NY", "serie": "S", "tz": tz, "unite": "F",
                         "jours": {d: {"mu": 50.5, "sd": 1.0, "modeles": {}} for d in days}}})
     monkeypatch.setitem(live.STATE, "markets", {"S": {days[0]: contract("JOUR"), days[1]: contract("DEMAIN")}})

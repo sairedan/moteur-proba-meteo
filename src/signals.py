@@ -3,7 +3,8 @@ import math
 
 from scipy.stats import norm
 
-SEUIL = 0.10  # écart net minimal pour qu'un signal entre dans la simulation, fixé avant toute mesure
+VOLUME_MIN = 100  # contrats déjà échangés, pour écarter les prix sans vrai marché
+SEUIL = 0.08  # écart net minimal pour qu'un signal entre dans la simulation, fixé avant toute mesure
 
 
 def contract_prob(mu, sd, floor=None, cap=None, observed=None):

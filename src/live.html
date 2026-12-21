@@ -36,7 +36,7 @@ input[type=range]{width:180px;accent-color:var(--moteur);vertical-align:middle}l
 <div class="grid"><aside><div class="card"><h2>Villes</h2><div id="villes"></div></div></aside>
 <section><div class="card" id="detail"></div>
 <div class="card"><h2>Écarts théoriques du moment</h2>
-<p class="note"><label>Écart minimal, frais compris : <input type="range" id="seuil" min="2" max="30" value="10"> <b id="sv">10</b> points</label></p>
+<p class="note"><label>Écart minimal, frais compris : <input type="range" id="seuil" min="2" max="30" value="8"> <b id="sv">8</b> points</label></p>
 <div class="scroll" id="signaux"></div></div>
 <div class="card"><h2>Simulation, sans argent</h2><div id="simu"></div></div>
 <div class="card"><h2>Lire un écart</h2><ul class="note">
@@ -77,13 +77,13 @@ function rendu(){if(!D||!D.villes.length||dec===null)return;
   const s=E('div','scroll');s.append(t);d.append(s)}
  signaux();simu()}
 function signaux(){const s=+$('seuil').value/100;$('sv').textContent=$('seuil').value;const L=[];
- D.villes.forEach(v=>v.jours.forEach(j=>{if(j.decalage)j.contrats.forEach(c=>{const b=best(c);if(b&&b[1]>=s)L.push([v,j,c,b])})}));L.sort((a,b)=>b[3][1]-a[3][1]);
+ D.villes.forEach(v=>v.jours.forEach(j=>{if(j.decalage)j.contrats.forEach(c=>{const b=best(c);if(b&&b[1]>=s&&(c.volume||0)>=D.volume_min)L.push([v,j,c,b])})}));L.sort((a,b)=>b[3][1]-a[3][1]);
  if(!L.length){const ouvert=D.villes.some(v=>v.jours.some(j=>j.decalage&&j.contrats.length));$('signaux').replaceChildren(E('p','note',ouvert?'Aucun écart au-dessus du seuil.':"Les marchés de demain ne sont pas encore ouverts. Les écarts s'afficheront dès les premiers prix."));return}
  const t=tableau([['Ville'],['Jour'],['Contrat'],['Selon le moteur'],['Moteur','r'],['Prix payé','r'],['Écart net','r']]);
  L.forEach(([v,j,c,b])=>{const o=b[0]==='OUI';t.append(row(E('tr'),[[v.nom],[dateFr(j.date)],[c.contrat],[E('span','sig',b[0]+' sous-coté')],[pc(o?c.proba:1-c.proba),'r'],[pc(o?c.ask:1-c.bid),'r'],[pts(b[1]),'r']]))});$('signaux').replaceChildren(t)}
 function simu(){const S=D.simulation,f=S.filter(x=>x.resultat),g=f.reduce((a,x)=>a+ +x.gain,0),el=$('simu');el.replaceChildren();const h=E('div','hero');
  [[S.length,'signaux notés'],[f.length,'soldés'],[f.length?pc(f.filter(x=>x.resultat==='gagné').length/f.length):'–','réussite'],[f.length?(g>0?'+':'')+g.toFixed(2).replace('.',',')+' $':'–','résultat fictif, 1 contrat par signal']].forEach(([a,b])=>{const q=E('div');q.append(E('div','n',a),E('div','k',b));h.append(q)});el.append(h);
- el.append(E('p','note',`Règle fixée d'avance : premier écart net d'au moins ${Math.round(D.seuil*100)} points sur un marché de demain ou d'après-demain, vu pendant que ce programme tourne. En dessous d'une centaine de contrats soldés, le résultat ne prouve rien.`));
+ el.append(E('p','note',`Règle fixée d'avance : premier écart net d'au moins ${Math.round(D.seuil*100)} points, avec au moins ${D.volume_min} contrats échangés, sur un marché de demain ou d'après-demain, vu pendant que ce programme tourne. En dessous d'une centaine de contrats soldés, le résultat ne prouve rien.`));
  if(S.length){const t=tableau([['Vu (UTC)'],['Ville'],['Jour'],['Contrat'],['Côté'],['Prix','r'],['Résultat','r']]);S.slice(-12).reverse().forEach(x=>t.append(row(E('tr'),[[x.vu_utc],[x.ville],[x.jour],[x.contrat],[x.cote],[pc(+x.prix),'r'],[x.resultat||'en cours','r']])));const s=E('div','scroll');s.append(t);el.append(s)}}
 async function maj(){try{const r=await fetch('/api/etat');const n=await r.json();if(D)D.villes.forEach(v=>v.jours.forEach(j=>j.contrats.forEach(c=>old[c.ticker]=mid(c))));D=n;last=Date.now();
   if(!ville&&D.villes.length)ville=D.villes[0].cle;

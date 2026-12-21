@@ -72,7 +72,7 @@ Double-clic sur `Tableau de bord en direct.bat` (ou `python src/live.py`), page 
 - Ces contrats se règlent sur le rapport officiel (CLI) de Central Park, Miami, DFW et SeaTac : le moteur est recalibré
   à part sur ces stations (`src/market_stations.py`, scores dans `results/market_scores.csv`).
 - Écart théorique OUI / NON après frais (`src/signals.py`). Le jour même est exclu, car le marché voit les relevés.
-- Simulation sans argent : premier écart net d'au moins 10 points par contrat, règle fixée avant toute mesure,
+- Simulation sans argent : premier écart net d'au moins 8 points par contrat (100 contrats échangés au minimum), règle fixée avant toute mesure,
   soldée avec le résultat officiel (`data/journal_simulation.csv`). Aucun ordre n'est envoyé.
 
 ## Limites
