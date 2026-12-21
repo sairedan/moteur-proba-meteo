@@ -66,7 +66,7 @@ MODELS = {"ecmwf_ifs025": 0.40, "gfs_seamless": 0.25, "icon_seamless": 0.25, "ge
 
 def get(url, params, tries=4):
     for i in range(tries):
-        r = requests.get(url, params=params, timeout=60)
+        r = requests.get(url, params=params, timeout=(10, 60))
         if r.status_code != 429 and r.status_code < 500:
             break
         time.sleep(10 * (i + 1))

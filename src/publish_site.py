@@ -24,7 +24,7 @@ def main():
         if src.exists() and not dst.exists():
             shutil.copy(src, dst)
         setattr(live, name, dst)
-    with httpx.Client(timeout=60) as client:
+    with httpx.Client(timeout=httpx.Timeout(60, connect=10)) as client:
         for name, step in (("prévisions", live.step_forecasts), ("relevés", live.step_observed),
                            ("prix", live.step_markets), ("résultats", live.settle_tracks)):
             try:

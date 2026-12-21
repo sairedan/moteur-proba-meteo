@@ -267,7 +267,7 @@ def bilan(rows):
 
 def loop(name, fn, every):
     def run():
-        with httpx.Client(timeout=60) as client:
+        with httpx.Client(timeout=httpx.Timeout(60, connect=10)) as client:
             while True:
                 try:
                     fn(client)
