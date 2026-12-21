@@ -30,7 +30,12 @@ jobs:
       - name: Prévisions compactes (results/cloud.json)
         continue-on-error: true
         timeout-minutes: 4
-        run: python predict_cloud.py > "$RUNNER_TEMP/cloud.json" && mv "$RUNNER_TEMP/cloud.json" results/cloud.json
+        run: |
+          if python predict_cloud.py > "$RUNNER_TEMP/cloud.json" 2> "$RUNNER_TEMP/cloud.err"; then
+            mv "$RUNNER_TEMP/cloud.json" results/cloud.json
+          else
+            echo "::error::cloud.json : $(tail -n 1 "$RUNNER_TEMP/cloud.err" | cut -c1-300)"
+          fi
       - name: Enregistrer l'historique
         run: |
           git config user.name "github-actions[bot]"

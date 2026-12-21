@@ -66,10 +66,15 @@ MODELS = {"ecmwf_ifs025": 0.40, "gfs_seamless": 0.25, "icon_seamless": 0.25, "ge
 
 def get(url, params, tries=4):
     for i in range(tries):
-        r = requests.get(url, params=params, timeout=(10, 60))
-        if r.status_code != 429 and r.status_code < 500:
-            break
-        time.sleep(10 * (i + 1))
+        try:
+            r = requests.get(url, params=params, timeout=(10, 60))
+            if r.status_code != 429 and r.status_code < 500:
+                break
+        except requests.RequestException:
+            if i == tries - 1:
+                raise
+        if i < tries - 1:
+            time.sleep(5 * (i + 1))
     r.raise_for_status()
     return r
 
@@ -92,7 +97,7 @@ def observed():
         ("data", "tmpf"), ("year1", a.year), ("month1", a.month), ("day1", a.day), ("year2", b.year), ("month2", b.month),
         ("day2", b.day), ("tz", "Etc/UTC"), ("format", "onlycomma"), ("missing", "M")]
     out = {}
-    for r in csv.DictReader(io.StringIO(get("https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py", q).text)):
+    for r in csv.DictReader(io.StringIO(get("https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py", q, tries=2).text)):
         if r["tmpf"] not in ("M", "", None):
             out.setdefault(r["station"], []).append(
                 (datetime.strptime(r["valid"], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc), float(r["tmpf"])))
