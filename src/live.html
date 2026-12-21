@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Météo × marché, en direct</title>
+<style>
+:root{color-scheme:dark;--page:#101112;--card:#191919;--line:#2e2f31;--ink:#efefef;--ink2:#a3a3a3;--moteur:#338ced;--marche:#e76624}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;margin-bottom:18px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 12px}
+.live{display:flex;gap:18px;color:var(--ink2);font-variant-numeric:tabular-nums;font-size:13px;flex-wrap:wrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#0aac23;margin-right:6px;animation:p 1.6s infinite}
+.dot.off{background:#eb6263;animation:none}@keyframes p{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.dot,.flash{animation:none!important}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:#666}button[aria-pressed=true]{background:#263648;border-color:var(--moteur)}
+:focus-visible{outline:2px solid var(--moteur);outline-offset:2px}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.ville{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-bottom:6px;align-items:center}
+.ville b{font-variant-numeric:tabular-nums;white-space:nowrap}.ville small,.muted{color:var(--ink2)}small{font-size:12px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:1px 7px;color:var(--ink2);white-space:nowrap}
+.hero{display:flex;flex-wrap:wrap;gap:14px 36px;margin-bottom:14px}.hero .n{font-size:34px;font-weight:650}.hero .k{color:var(--ink2);font-size:13px}
+.leg{display:flex;gap:18px;font-size:13px;color:var(--ink2);margin-bottom:8px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--ink2);font-size:12px;text-align:left;padding:4px 8px}
+td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:middle}td.b{width:38%}.r{text-align:right}
+.bar{height:10px;border-radius:0 4px 4px 0;margin:2px 0;transition:width .6s}.bar.a{background:var(--moteur)}.bar.m{background:var(--marche)}
+.sig{display:inline-block;border:1px solid var(--moteur);border-radius:6px;padding:2px 8px;font-size:13px;white-space:nowrap}
+.flash{animation:f 1.2s}@keyframes f{from{background:#4a3a2c}}
+.scroll{overflow-x:auto}.note{font-size:13px;color:var(--ink2)}ul{margin:0;padding-left:18px}li{margin:5px 0}
+input[type=range]{width:180px;accent-color:var(--moteur);vertical-align:middle}label{font-size:13px;color:var(--ink2)}
+</style></head><body><main>
+<header><div><h1>Température max : moteur contre marché</h1><span class="muted">Prix publics Kalshi, lecture seule. Outil d'analyse, aucun ordre.</span></div>
+<div class="live"><span><i class="dot" id="dot"></i><span id="etat">connexion…</span></span><span id="horloge"></span><span id="prochain"></span></div></header>
+<div class="tabs" id="jours" role="group" aria-label="Jour"></div>
+<div class="grid"><aside><div class="card"><h2>Villes</h2><div id="villes"></div></div></aside>
+<section><div class="card" id="detail"></div>
+<div class="card"><h2>Écarts théoriques du moment</h2>
+<p class="note"><label>Écart minimal, frais compris : <input type="range" id="seuil" min="2" max="30" value="10"> <b id="sv">10</b> points</label></p>
+<div class="scroll" id="signaux"></div></div>
+<div class="card"><h2>Simulation, sans argent</h2><div id="simu"></div></div>
+<div class="card"><h2>Lire un écart</h2><ul class="note">
+<li><b>OUI</b> : le moteur juge la tranche plus probable que son prix. Le contrat OUI paie 1 $ si le maximum officiel tombe dedans.</li>
+<li><b>NON</b> : le moteur juge la tranche moins probable que son prix. Le contrat NON paie 1 $ si le maximum tombe ailleurs.</li>
+<li><b>Tranches voisines</b> : l'erreur habituelle est de 1 à 2 °F. Deux tranches côte à côte couvrent mieux le scénario central, mais coûtent deux prix et deux fois les frais.</li>
+<li><b>Ne rien faire</b> : c'est le cas normal. Un gros écart vient souvent d'une information que le marché a et que le moteur n'a pas.</li>
+<li>Rien ici n'est un conseil. Aucun avantage n'est démontré tant que la simulation n'a pas soldé un nombre suffisant de contrats. Vérifie aussi que ces marchés te sont légalement ouverts : parier sur Polymarket depuis la France n'est pas autorisé.</li></ul></div>
+</section></div></main>
+<script>
+const $=s=>document.getElementById(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const pc=x=>x==null?'–':Math.round(x*100)+' %',pts=x=>x==null?'–':(x>0?'+':'')+Math.round(x*100)+' pts',n1=x=>x.toFixed(1).replace('.',',');
+let D=null,ville=null,dec=null,old={},last=0;
+const dateFr=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const mid=c=>c.bid==null||c.ask==null?null:(c.bid+c.ask)/2;
+const best=c=>[['OUI',c.ecart_oui],['NON',c.ecart_non]].filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1])[0];
+function row(tr,cells){cells.forEach(([x,c])=>{const td=E('td',c);x instanceof Node?td.append(x):td.textContent=x;tr.append(td)});return tr}
+function tableau(tetes){const t=E('table'),h=E('tr');tetes.forEach(x=>h.append(E('th',x[1]||'',x[0])));t.append(h);return t}
+function spark(h){const w=70,k=20,s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width',w);s.setAttribute('height',k);
+ if(h.length<2)return E('span','muted','…');const a=Math.min(...h)-.01,b=Math.max(...h)+.01,p=document.createElementNS(s.namespaceURI,'polyline');
+ p.setAttribute('points',h.map((v,i)=>`${i/(h.length-1)*w},${k-(v-a)/(b-a)*k}`).join(' '));p.setAttribute('fill','none');p.setAttribute('stroke','#e76624');p.setAttribute('stroke-width',2);
+ s.setAttribute('role','img');s.setAttribute('aria-label',`prix de ${pc(h[0])} à ${pc(h.at(-1))}`);s.append(p);return s}
+function rendu(){if(!D||!D.villes.length||dec===null)return;
+ const v=D.villes.find(x=>x.cle===ville)||D.villes[0];ville=v.cle;
+ $('jours').replaceChildren(...v.jours.map(j=>{const b=E('button','',["Aujourd'hui","Demain","Après-demain"][j.decalage]+' · '+dateFr(j.date));b.setAttribute('aria-pressed',j.decalage===dec);b.onclick=()=>{dec=j.decalage;rendu()};return b}));
+ $('villes').replaceChildren(...D.villes.map(x=>{const j=x.jours[dec],b=E('button','ville');b.setAttribute('aria-pressed',x.cle===ville);const g=E('span');g.append(E('span','',x.nom),E('br'),E('small','',x.heure+' sur place'));
+  if(x.kalshi){g.append(' ');g.append(E('span','tag','marché'))}b.append(g,E('b','',j?n1(j.mu)+' °'+x.unite:'–'));b.onclick=()=>{ville=x.cle;rendu()};return b}));
+ const j=v.jours[dec],d=$('detail');d.replaceChildren();if(!j)return;
+ d.append(E('h2','',v.nom+' · '+dateFr(j.date)));const h=E('div','hero');
+ const z=1.2816*j.sd;[[n1(j.mu)+' °'+v.unite,'maximum attendu'],[n1(j.mu-z)+' à '+n1(j.mu+z),'fourchette à 80 %'],...(j.observe?[[n1(j.observe.max)+' °'+v.unite,'déjà relevé, dernier point '+j.observe.heure]]:[])].forEach(([a,b])=>{const q=E('div');q.append(E('div','n',a),E('div','k',b));h.append(q)});d.append(h);
+ d.append(E('p','note','Modèles bruts : '+Object.entries(j.modeles).map(([m,x])=>m.toUpperCase()+' '+n1(x)).join(' · ')));
+ if(j.decalage===0)d.append(E('p','note',"Journée en cours : le marché suit les relevés en temps réel, le moteur ne connaît que le maximum déjà atteint. Les écarts du jour ne sont pas retenus."));
+ if(!j.contrats.length){d.append(E('p','note',v.kalshi?"Le marché de ce jour n'est pas encore ouvert. Il apparaîtra ici automatiquement.":"Pas de marché Kalshi relié à cette station : prévision seule."));}
+ else{const l=E('div','leg');[['moteur','Moteur'],['marche','Marché (milieu achat-vente)']].forEach(([c,t])=>{const s=E('span'),i=E('i');i.style.background=`var(--${c})`;s.append(i,t);l.append(s)});d.append(l);
+  const t=tableau([['Contrat'],['Probabilité'],['Moteur','r'],['Marché','r'],['Achat / vente','r'],['Prix récent']]),max=Math.max(...j.contrats.flatMap(c=>[c.proba,mid(c)||0]),.01);
+  j.contrats.forEach(c=>{const m=mid(c),b=E('div');[['a',c.proba,'Moteur'],['m',m||0,'Marché']].forEach(([k,p,n])=>{const x=E('div','bar '+k);x.style.width=Math.max(p/max*100,.6)+'%';x.title=n+' : '+pc(p);b.append(x)});
+   const tr=E('tr',old[c.ticker]!==undefined&&old[c.ticker]!==m?'flash':'');t.append(row(tr,[[c.contrat],[b,'b'],[pc(c.proba),'r'],[pc(m),'r'],[pc(c.ask)+' / '+pc(c.bid),'r'],[spark(c.hist)]]))});
+  const s=E('div','scroll');s.append(t);d.append(s)}
+ signaux();simu()}
+function signaux(){const s=+$('seuil').value/100;$('sv').textContent=$('seuil').value;const L=[];
+ D.villes.forEach(v=>v.jours.forEach(j=>{if(j.decalage)j.contrats.forEach(c=>{const b=best(c);if(b&&b[1]>=s)L.push([v,j,c,b])})}));L.sort((a,b)=>b[3][1]-a[3][1]);
+ if(!L.length){const ouvert=D.villes.some(v=>v.jours.some(j=>j.decalage&&j.contrats.length));$('signaux').replaceChildren(E('p','note',ouvert?'Aucun écart au-dessus du seuil.':"Les marchés de demain ne sont pas encore ouverts. Les écarts s'afficheront dès les premiers prix."));return}
+ const t=tableau([['Ville'],['Jour'],['Contrat'],['Selon le moteur'],['Moteur','r'],['Prix payé','r'],['Écart net','r']]);
+ L.forEach(([v,j,c,b])=>{const o=b[0]==='OUI';t.append(row(E('tr'),[[v.nom],[dateFr(j.date)],[c.contrat],[E('span','sig',b[0]+' sous-coté')],[pc(o?c.proba:1-c.proba),'r'],[pc(o?c.ask:1-c.bid),'r'],[pts(b[1]),'r']]))});$('signaux').replaceChildren(t)}
+function simu(){const S=D.simulation,f=S.filter(x=>x.resultat),g=f.reduce((a,x)=>a+ +x.gain,0),el=$('simu');el.replaceChildren();const h=E('div','hero');
+ [[S.length,'signaux notés'],[f.length,'soldés'],[f.length?pc(f.filter(x=>x.resultat==='gagné').length/f.length):'–','réussite'],[f.length?(g>0?'+':'')+g.toFixed(2).replace('.',',')+' $':'–','résultat fictif, 1 contrat par signal']].forEach(([a,b])=>{const q=E('div');q.append(E('div','n',a),E('div','k',b));h.append(q)});el.append(h);
+ el.append(E('p','note',`Règle fixée d'avance : premier écart net d'au moins ${Math.round(D.seuil*100)} points sur un marché de demain ou d'après-demain, vu pendant que ce programme tourne. En dessous d'une centaine de contrats soldés, le résultat ne prouve rien.`));
+ if(S.length){const t=tableau([['Vu (UTC)'],['Ville'],['Jour'],['Contrat'],['Côté'],['Prix','r'],['Résultat','r']]);S.slice(-12).reverse().forEach(x=>t.append(row(E('tr'),[[x.vu_utc],[x.ville],[x.jour],[x.contrat],[x.cote],[pc(+x.prix),'r'],[x.resultat||'en cours','r']])));const s=E('div','scroll');s.append(t);el.append(s)}}
+async function maj(){try{const r=await fetch('/api/etat');const n=await r.json();if(D)D.villes.forEach(v=>v.jours.forEach(j=>j.contrats.forEach(c=>old[c.ticker]=mid(c))));D=n;last=Date.now();
+  if(!ville&&D.villes.length)ville=D.villes[0].cle;
+  if(dec===null&&D.villes.length&&D.t_prix)dec=D.villes.some(v=>v.jours.some(j=>j.decalage===1&&j.contrats.length))?1:0;
+  const err=Object.keys(D.erreurs),age=D.t_prix?Date.now()/1000-D.t_prix:null;$('dot').className='dot'+(err.length||age==null||age>90?' off':'');
+  $('etat').textContent=err.length?'source en erreur : '+err.join(', '):!D.villes.length?'chargement des prévisions…':'en direct';rendu()}
+ catch(e){$('dot').className='dot off';$('etat').textContent='programme arrêté'}}
+$('seuil').oninput=()=>D&&signaux();
+setInterval(()=>{$('horloge').textContent=new Date().toLocaleTimeString('fr-FR');if(D&&D.t_prix)$('prochain').textContent=`prix il y a ${Math.max(0,Math.round(Date.now()/1000-D.t_prix))} s · prévisions ${D.t_prev?new Date(D.t_prev*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'–'}`},1000);
+maj();setInterval(maj,10000);
+</script></body></html>

@@ -89,5 +89,16 @@ def main():
     print(sc.to_string(index=False)); print({k: v["dernier_jour"] for k, v in par.items()})
 
 
+def refresh():
+    """Reprend les derniers jours (le trimestre en cours) puis recalibre."""
+    fetch_forecasts.END = str((pd.Timestamp.now() - pd.Timedelta(days=1)).date())
+    for v in MARKETS.values():
+        for m in MODELS:
+            p = DATA / "fc" / f"{v[1]}_{m}.csv"
+            d = pd.read_csv(p)
+            d[d["chunk"] != d["chunk"].max()].to_csv(p, index=False)
+    main()
+
+
 if __name__ == "__main__":
     main()

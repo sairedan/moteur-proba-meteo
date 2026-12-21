@@ -5,7 +5,7 @@ de 1 °C ou 2 °F (le format des marchés de prédiction « highest temperature 
 ces probabilités sont-elles fiables ? Autrement dit, quand le moteur annonce 30 %, cela arrive-t-il 30 % du temps ?
 
 Ce projet reprend le cœur d'un ancien bot de paris météo, l'audite et le reconstruit proprement.
-Il ne contient aucun pari et n'accède à aucun marché.
+Il ne contient aucun pari et n'envoie aucun ordre. Les prix de marché sont seulement lus.
 
 ## Pourquoi reconstruire : l'audit de l'ancien backtest
 L'ancien backtest annonçait un avantage. Il était invalide :
@@ -66,8 +66,17 @@ CRPS moyen en degrés, °F et °C mélangés selon la ville : il sert à compare
 Graphiques : `results/reliability_lead1.png`, `results/brier_by_city_lead1.png` (et `lead2`). Le tableau de bord utilise
 EMOS glissant, pour suivre la dérive des biais.
 
+## Tableau de bord en direct
+Double-clic sur `Tableau de bord en direct.bat` (ou `python src/live.py`), page locale http://127.0.0.1:8765.
+- Prix publics Kalshi relus toutes les 20 s (New York, Miami, Dallas, Seattle), prévisions toutes les 30 min, trois jours glissants.
+- Ces contrats se règlent sur le rapport officiel (CLI) de Central Park, Miami, DFW et SeaTac : le moteur est recalibré
+  à part sur ces stations (`src/market_stations.py`, scores dans `results/market_scores.csv`).
+- Écart théorique OUI / NON après frais (`src/signals.py`). Le jour même est exclu, car le marché voit les relevés.
+- Simulation sans argent : premier écart net d'au moins 10 points par contrat, règle fixée avant toute mesure,
+  soldée avec le résultat officiel (`data/journal_simulation.csv`). Aucun ordre n'est envoyé.
+
 ## Limites
-- Une seule période de test (18 mois). Aucune comparaison à un prix de marché.
+- Une seule période de test (18 mois). Aucun avantage démontré contre un prix de marché : la simulation en direct commence le 21/12/2026.
 - Le max horaire METAR peut manquer un pic bref entre deux relevés.
 - Les stations retenues sont celles du code du bot, plus KLGA pour New York. Les règles exactes de chaque marché
   sont à vérifier sur leur page.
