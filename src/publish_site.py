@@ -5,14 +5,16 @@ Usage : python publish_site.py
 """
 import json
 import shutil
+import time
 from pathlib import Path
 
 import httpx
 
 import live
-from config import DATA, ROOT
+from config import DATA, RESULTS, ROOT
 
 TRACK, PUBLIC = ROOT / "track", ROOT / "public"
+MAX_AGE = 12 * 3600
 
 
 def main():
@@ -32,6 +34,15 @@ def main():
             except Exception as e:  # une source en panne n'empêche pas de publier le reste
                 print(f"{name} : {type(e).__name__} {e}")
                 live.STATE["erreurs"][name] = type(e).__name__
+    cache = RESULTS / "previsions_live.json"
+    if live.STATE["forecasts"]:
+        cache.write_text(json.dumps({"t": live.STATE["t_prev"], "forecasts": live.STATE["forecasts"]}, ensure_ascii=False),
+                         encoding="utf-8")
+    elif cache.exists():  # Open-Meteo refuse : dernières prévisions réussies, si elles ont moins de 12 h
+        c = json.loads(cache.read_text(encoding="utf-8"))
+        if time.time() - c["t"] < MAX_AGE:
+            live.STATE["forecasts"], live.STATE["t_prev"] = c["forecasts"], c["t"]
+            print(f"prévisions en cache, vieilles de {(time.time() - c['t']) / 3600:.1f} h")
     if not live.STATE["forecasts"]:
         raise SystemExit("pas de prévisions : page précédente conservée")
     (PUBLIC / "etat.json").write_text(json.dumps(live.snapshot(), ensure_ascii=False), encoding="utf-8")

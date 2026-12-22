@@ -9,6 +9,7 @@ data/moteur_vs_marche.csv, puis notées au score de Brier.
 """
 import csv
 import json
+import os
 import threading
 import time
 import traceback
@@ -283,7 +284,7 @@ def loop(name, fn, every):
 
 def step_forecasts(client):
     last = min(v["dernier_jour"] for v in json.loads((RESULTS / "market_params.json").read_text()).values())
-    if (datetime.now().date() - datetime.fromisoformat(last).date()).days > 4:  # recalibration périodique
+    if not os.environ.get("CI") and (datetime.now().date() - datetime.fromisoformat(last).date()).days > 4:  # recalibration périodique, sur le PC seulement
         ms.refresh()
     fc = load_forecasts(client)
     with LOCK:
