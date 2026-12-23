@@ -5,7 +5,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from engine import (brier_buckets, buckets, crps_empirical, crps_normal, emos_mu_sigma, fit_emos,
+from engine import (brier_buckets, buckets, coverage_80, crps_empirical, crps_normal, emos_mu_sigma, fit_emos,
                     normal_bucket_probs)
 
 
@@ -37,3 +37,10 @@ def test_emos_recovers_bias():
     mu, sd = emos_mu_sigma(p, np.array([60.0]), np.array([2.0]))
     assert abs(mu[0] - 62.0) < 0.5
     assert 1.5 < sd[0] < 2.6
+
+
+def test_coverage_80_loi_parfaite_avec_arrondi():
+    rng = np.random.default_rng(0)
+    mu, sd = np.zeros(20000), np.full(20000, 1.0)
+    y = np.round(rng.normal(mu, sd))
+    assert abs(coverage_80(mu, sd, y) - 0.80) < 0.01

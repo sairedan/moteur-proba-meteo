@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 from config import BUCKET, CITIES, DATA, MODELS, RESULTS
-from engine import (bot_mu_sigma, brier_buckets, buckets, crps_empirical, crps_normal, emos_mu_sigma,
+from engine import (bot_mu_sigma, brier_buckets, buckets, coverage_80, crps_empirical, crps_normal, emos_mu_sigma,
                     empirical_bucket_probs, fit_emos, normal_bucket_probs)
 
 SPLIT = pd.Timestamp("2025-07-01")
@@ -96,7 +96,7 @@ def main(lead="lead1"):
             }
             hit = (y >= edges) & (y <= edges + w - 1)
             for m, (mm, ss) in {"bot brut": (r["mu"], r["sd"]), "EMOS": (mu_e, sd_e), "EMOS glissant": (mu_g, sd_g)}.items():
-                sc[m]["in80"].append(abs(y - mm) <= 1.2816 * ss + 0.5)
+                sc[m]["in80"].append(coverage_80(mm, ss, y))
             for m, (pr, crps, mean) in dists.items():
                 sc[m]["brier"].append(brier_buckets(pr, edges, w, y))
                 sc[m]["crps"].append(float(crps))

@@ -69,6 +69,16 @@ def emos_mu_sigma(p, mu_raw, spread):
     return a + b * mu_raw, np.sqrt(np.maximum(c**2 + d**2 * spread**2, 1e-4))
 
 
+def coverage_80(mu, sigma, y):
+    """Couverture de l'intervalle central à 80 % quand le relevé y est arrondi au degré (PIT randomisé, en espérance).
+
+    Une loi parfaite donne 80 %. Comparer l'arrondi à l'intervalle élargi de 0,5 degré surestimait la couverture."""
+    mu, sigma, y = map(np.asarray, (mu, sigma, y))
+    lo, hi = stats.norm.cdf((y - 0.5 - mu) / sigma), stats.norm.cdf((y + 0.5 - mu) / sigma)
+    inside = np.clip(np.minimum(hi, 0.9) - np.maximum(lo, 0.1), 0, None)
+    return float(np.mean(inside / np.maximum(hi - lo, 1e-12)))
+
+
 def brier_buckets(probs, edges, w, y):
     """Score de Brier multi-tranches : somme sur les tranches de (p - 1{y dans la tranche})²."""
     hit = (y >= edges) & (y <= edges + w - 1)

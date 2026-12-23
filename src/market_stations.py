@@ -14,7 +14,7 @@ import pandas as pd
 
 import fetch_forecasts
 from config import CITIES, DATA, MODELS, RESULTS
-from engine import bot_mu_sigma, brier_buckets, buckets, crps_normal, fit_emos, normal_bucket_probs
+from engine import bot_mu_sigma, brier_buckets, buckets, coverage_80, crps_normal, fit_emos, normal_bucket_probs
 from rolling import SPLIT, rolling
 
 # nom : (série Kalshi, station CLI, lat, lon, fuseau)
@@ -25,6 +25,9 @@ MARKETS = {
     "Seattle (SeaTac)": ("KXHIGHTSEA", "KSEA", 47.4502, -122.3088, "America/Los_Angeles"),
 }
 WINDOW = 45
+# Sur 45 jours, l'incertitude apprise est trop étroite. Facteur choisi le 23/12/2026 sur mars 2024 - juin 2025
+# (avant la période de test) pour que l'intervalle à 80 % contienne 80 % des relevés ; appliqué en ligne.
+ELARGI = 1.13
 CITIES.update({v[1]: (v[1], v[2], v[3], v[4], "F") for v in MARKETS.values()})
 
 
@@ -60,13 +63,14 @@ def job(args):
     r = rolling(df, WINDOW, SPLIT, df.index.max())
     raw = df.loc[r.index]
     out = []
-    for name, mu, sd in (("bot brut", raw["mu"], raw["sd"]), ("EMOS glissant", r["mu"], r["sd"])):
+    for name, mu, sd in (("bot brut", raw["mu"], raw["sd"]), ("EMOS glissant", r["mu"], r["sd"]),
+                         ("EMOS glissant élargi", r["mu"], r["sd"] * ELARGI)):
         b = []
         for m, s, y in zip(mu, sd, r["y"]):
             e = buckets("F", min(m - 5 * s, y - 4), max(m + 5 * s, y + 4))
             b.append(brier_buckets(normal_bucket_probs(m, s, e, 2.0), e, 2.0, y))
         out.append((st, lead, name, len(r), np.mean(b), crps_normal(mu, sd, r["y"]).mean(),
-                    (r["y"] - mu).mean(), (abs(r["y"] - mu) <= 1.2816 * sd + 0.5).mean()))
+                    (r["y"] - mu).mean(), coverage_80(mu, sd, r["y"])))
     last = df.iloc[-WINDOW:]
     return out, st, lead, [float(x) for x in fit_emos(last["mu"], last["sd"], last["y"])], str(df.index.max().date())
 

@@ -3,7 +3,7 @@
 Usage : python live.py   -> ouvre http://127.0.0.1:8765
 Prix relus toutes les 20 s, prévisions toutes les 30 min. Jours affichés : aujourd'hui, demain, après-demain (glissants).
 Simulation : le premier signal vu sur un contrat de demain ou d'après-demain est noté dans data/journal_simulation.csv
-(1 contrat fictif, prix affiché, frais compris), puis soldé avec le résultat officiel publié par Kalshi.
+(prix affiché, frais compris ; la page compte 100 contrats fictifs par position), puis soldé avec le résultat officiel publié par Kalshi.
 Comparaison : la veille à partir de 21h UTC, toutes les probabilités moteur et marché sont notées une fois dans
 data/moteur_vs_marche.csv, puis notées au score de Brier.
 """
@@ -90,6 +90,8 @@ def load_forecasts(client):
         jours = {}
         for i, day in enumerate(mx.index):
             mu, sd = emos_mu_sigma(params(key, "lead1" if i < 2 else "lead2"), *bot_mu_sigma(mx.loc[day], unit))
+            if serie:
+                sd *= ms.ELARGI
             if pd.notna(mu):
                 jours[day] = {"mu": float(mu), "sd": float(sd),
                               "modeles": {m.split("_")[0]: float(v) for m, v in mx.loc[day].items() if pd.notna(v)}}
@@ -166,7 +168,13 @@ def snapshot():
             villes.append({"cle": key, "nom": f["nom"], "unite": f["unite"], "kalshi": bool(f["serie"]), "jours": jours,
                            "heure": f"{datetime.now(ZoneInfo(f['tz'])):%H:%M}"})
         return {"villes": villes, "t_prev": STATE["t_prev"], "t_prix": STATE["t_prix"], "seuil": SEUIL, "volume_min": VOLUME_MIN,
-                "erreurs": STATE["erreurs"], "simulation": read_csv(JOURNAL), "bilan": bilan(read_csv(COMPAR))}
+                "erreurs": STATE["erreurs"], "calibration": calibration_date(), "simulation": read_csv(JOURNAL), "bilan": bilan(read_csv(COMPAR))}
+
+
+def calibration_date():
+    """Dernier relevé officiel entré dans la recalibration des stations Kalshi (la plus ancienne des quatre)."""
+    f = RESULTS / "market_params.json"
+    return min(v["dernier_jour"] for v in json.loads(f.read_text()).values()) if f.exists() else None
 
 
 def read_csv(path):

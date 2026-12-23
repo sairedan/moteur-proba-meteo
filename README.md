@@ -4,6 +4,13 @@
 de 1 °C ou 2 °F (le format des marchés de prédiction « highest temperature ») mieux que la climatologie, et
 ces probabilités sont-elles fiables ? Autrement dit, quand le moteur annonce 30 %, cela arrive-t-il 30 % du temps ?
 
+**Site en ligne :** https://sairedan.github.io/moteur-proba-meteo/
+
+**En bref** (test de juillet 2025 à décembre 2026, veille pour lendemain) : le modèle recalibré fait mieux que la
+climatologie (Brier 0,729 contre 0,918) et que l'ancien bot (0,771), et son intervalle à 80 % contient le relevé
+80 % du temps. Cela ne prouve aucun avantage contre un marché : cette question est suivie en direct, sans argent,
+depuis le 21/12/2026, et les premiers résultats sont défavorables au moteur (trop peu nombreux pour conclure).
+
 Ce projet reprend le cœur d'un ancien bot de paris météo, l'audite et le reconstruit proprement.
 Il ne contient aucun pari et n'envoie aucun ordre. Les prix de marché sont seulement lus.
 
@@ -21,7 +28,7 @@ L'ancien backtest annonçait un avantage. Il était invalide :
 
 ## Méthode
 - **Vérité terrain :** maximum journalier aux stations officielles (METAR via Iowa Environmental Mesonet),
-  journée locale, arrondi au degré entier. 11 stations, de 2023 à 2026 (`src/fetch_obs.py`).
+  journée locale, arrondi au degré entier. 11 stations (10 villes, New York en ayant deux), de 2023 à 2026 (`src/fetch_obs.py`).
 - **Prévisions disponibles avant la décision :** API Open-Meteo « previous runs ». Lead 1 = valeur
   prévue 24 h avant chaque heure, lead 2 = 48 h avant. Quatre modèles : ECMWF IFS, GFS, ICON, GEM
   (`src/fetch_forecasts.py`). L'ancien bot utilisait ECMWF AIFS et GraphCast à la place des deux derniers, mais leur
@@ -52,9 +59,11 @@ CRPS moyen en degrés, °F et °C mélangés selon la ville : il sert à compare
 - **Contre la climatologie :** EMOS gagne dans les 11 stations aux deux échéances (IC 95 % entièrement sous zéro).
 - **Contre le bot brut :** à J-1, EMOS figé fait mieux dans 8 stations sur 11, à égalité à Tokyo et Lucknow, et moins
   bien à JFK. L'essentiel du gain vient des biais de station : à Miami, les modèles sont trop froids de 1,9 °F en moyenne.
-- **Fiabilité :** quand EMOS figé annonce 35 %, la tranche sort 36 % du temps ; quand il annonce 44 %, 46 %. L'intervalle
-  à 80 % contient la vraie valeur dans 89 % des cas : il est un peu trop prudent. La courbe mélange toutes les villes,
-  donc des biais opposés peuvent s'y compenser. C'est pourquoi le bot brut y paraît bon malgré un Brier moins bon.
+- **Fiabilité :** quand EMOS figé annonce 35 %, la tranche sort 36 % du temps ; quand il annonce 44 %, 46 %. Son intervalle
+  à 80 % contient le relevé 80 % du temps (79 % pour le bot brut, 77 % pour EMOS glissant à J-1). La couverture tient
+  compte du relevé arrondi au degré. Une première version de ce README annonçait 89 % et « un peu trop prudent » :
+  c'était une erreur de calcul (marge de 0,5 degré ajoutée à l'intervalle), corrigée le 23/12/2026. La courbe mélange
+  toutes les villes, donc des biais opposés peuvent s'y compenser.
 - **EMOS glissant :** ajouté après un premier passage sur la période de test, parce que la correction figée se dégradait
   à JFK (biais de 2,0 °F en apprentissage, 0,3 °F en test). La fenêtre (45 jours à J-1, 90 à J-2) est choisie sur
   l'apprentissage seul, mais l'idée elle-même vient du test : son score est donc à confirmer sur des données nouvelles.
@@ -70,14 +79,24 @@ EMOS glissant, pour suivre la dérive des biais.
 Double-clic sur `Tableau de bord en direct.bat` (ou `python src/live.py`), page locale http://127.0.0.1:8765.
 - Prix publics Kalshi relus toutes les 20 s (New York, Miami, Dallas, Seattle), prévisions toutes les 30 min, trois jours glissants.
 - Ces contrats se règlent sur le rapport officiel (CLI) de Central Park, Miami, DFW et SeaTac : le moteur est recalibré
-  à part sur ces stations (`src/market_stations.py`, scores dans `results/market_scores.csv`).
+  à part sur ces stations, sur les 45 derniers jours connus aux deux échéances (`src/market_stations.py`, scores dans
+  `results/market_scores.csv`).
+- Sur 45 jours, l'incertitude apprise était trop étroite : 76 % de couverture pour 80 % annoncés. Depuis le 23/12/2026,
+  elle est multipliée par 1,13, facteur choisi sur mars 2024 - juin 2025. En test : 80 %, Brier inchangé (0,708).
+  Ce défaut a été repéré sur la période de test : la correction reste à confirmer sur des données nouvelles.
+- Sur le site, la recalibration est relancée chaque jour (`src/recalibrer.py`). Si une source refuse, les réglages
+  précédents sont gardés et la page affiche leur date.
 - Écart théorique OUI / NON après frais (`src/signals.py`). Le jour même est exclu, car le marché voit les relevés.
-- Simulation sans argent : premier écart net d'au moins 8 points par contrat (100 contrats échangés au minimum), règle fixée avant toute mesure,
-  soldée avec le résultat officiel (`data/journal_simulation.csv`). Aucun ordre n'est envoyé.
+- Simulation sans argent : premier écart net d'au moins 8 points par contrat (100 contrats échangés au minimum), 100 contrats fictifs par position, règle fixée avant toute mesure,
+  soldée avec le résultat officiel (`track/journal_simulation.csv` pour le site, `data/` sur le PC). Aucun ordre n'est envoyé.
 
 ### Historique de performance
 La veille à partir de 21h UTC, toutes les probabilités du moteur et du marché sont notées en même temps, une seule fois
 par ville et par jour, puis comparées au résultat officiel (score de Brier). Règle fixée le 21/12/2026, avant le premier relevé.
+
+Critère d'arrêt, fixé le 23/12/2026 (après les premiers résultats) : si, après au moins 100 ville-jours soldés, l'erreur
+du moteur dépasse celle du marché au-delà de la marge à 95 %, le moteur est déclaré moins bon que le marché et ses
+écarts ne sont plus présentés comme une piste.
 
 ### Version site internet
 `src/publish_site.py` fait un relevé et génère une page statique dans `public/`. Le workflow `.github/workflows/site.yml`
@@ -89,6 +108,10 @@ ajout est daté par un commit. Les prix du site ont donc un retard de 15 minutes
 - Le max horaire METAR peut manquer un pic bref entre deux relevés.
 - Les stations retenues sont celles du code du bot, plus KLGA pour New York. Les règles exactes de chaque marché
   sont à vérifier sur leur page.
+- Simulation : la quantité disponible au prix affiché n'est pas vérifiée ; les positions d'une même ville et d'un même
+  jour ne sont pas indépendantes ; certains signaux sont pris plus tôt que l'échéance testée ; le moteur n'utilise pas
+  le prix du marché. Les règles de la simulation n'ont pas été changées après les premières pertes, et l'historique
+  complet reste visible dans `track/`. Seule la version du moteur a changé le 23/12/2026 (incertitude élargie).
 - La qualité de prévision ne dit rien à elle seule d'un avantage face à un marché. Il faudrait aussi des prix
   exécutables historiques, et ces marchés ne sont pas accessibles depuis la France.
 
