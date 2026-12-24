@@ -106,10 +106,11 @@ def intervalle(valeurs, jours, stat, n=2000):
     return [float(x) for x in np.percentile(tir, [2.5, 97.5])]
 
 
-def analyser(q):
+def analyser(q, lead="lead1", cout=0.0):
+    """cout : supplément payé par contrat au-dessus du cours affiché (la décision reste prise au cours affiché)."""
     modele = {}
     for _, st, *_ in ms.MARKETS.values():
-        df = ms.table(st, "lead1")
+        df = ms.table(st, lead)
         r = rolling(df, ms.WINDOW, SPLIT, df.index.max())
         modele.update({(st, str(d.date())): (mu, sd * ms.ELARGI) for d, mu, sd in zip(r.index, r["mu"], r["sd"])})
     nan = lambda x: None if pd.isna(x) else float(x)
@@ -127,7 +128,7 @@ def analyser(q):
             for x, h, bid, ask, vol in zip(probas, hit, g["bid"], g["ask"], g["volume"]):
                 s = signal(x, bid, ask)
                 if s and vol >= VOLUME_MIN:
-                    prix = ask if s["cote"] == "OUI" else 1 - bid
+                    prix = min((ask if s["cote"] == "OUI" else 1 - bid) + cout, 1.0)
                     paris[nom].append((jour, 100 * (float(h == (s["cote"] == "OUI")) - prix - fee(prix)), 100 * prix,
                                        float(h == (s["cote"] == "OUI"))))
     s = pd.DataFrame(scores, columns=["jour", "moteur", "marche", "melange"])
@@ -145,8 +146,23 @@ def analyser(q):
     return res
 
 
+def variantes(q):
+    """Sensibilité : coût d'exécution, et prévisions plus anciennes (48 h), sûrement publiées à l'heure de la décision.
+
+    La prévision « à 24 h » d'Open-Meteo est datée de son calcul, pas de sa publication quelques heures plus tard :
+    une partie de ses valeurs n'était peut-être pas encore disponible la veille à 23h UTC."""
+    res = analyser(q)
+    out = {}
+    for nom, args in (("cout_1_cent", {"cout": 0.01}), ("cout_3_cents", {"cout": 0.03}), ("previsions_48h", {"lead": "lead2"})):
+        r = analyser(q, **args)
+        out[nom] = {"brier_moteur": r["brier"]["moteur"], "brier_marche": r["brier"]["marche"],
+                    **{k: r["regle_moteur"][k] for k in ("positions", "rendement", "rendement_ic95")}}
+    res["variantes"] = out
+    return res
+
+
 def main():
-    res = analyser(collecter())
+    res = variantes(collecter())
     (RESULTS / "backtest_marche.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(res, indent=1, ensure_ascii=False))
 

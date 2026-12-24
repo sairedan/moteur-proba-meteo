@@ -50,7 +50,7 @@ def test_bilan_compares_brier():
     row = lambda p, m, res: {"ville": "NY", "jour": "2026-01-01", "proba_moteur": p, "prix_marche": m, "resultat": res}
     b = live.bilan([row(0.8, 0.5, "yes"), row(0.2, 0.5, "no")])
     assert b["soldes"] == 1 and abs(b["moteur"] - 0.08) < 1e-9 and abs(b["marche"] - 0.5) < 1e-9
-    assert live.bilan([row(0.8, 0.5, ""), row(0.2, 0.5, "")]) == {"notes": 1, "soldes": 0}
+    assert live.bilan([row(0.8, 0.5, ""), row(0.2, 0.5, "")]) == {"notes": 1, "soldes": 0, "arret": False}
 
 
 def test_fetch_retries_on_outage(monkeypatch):
@@ -63,3 +63,15 @@ def test_fetch_retries_on_outage(monkeypatch):
             return self
 
     assert live.fetch(Flaky(), "x").status_code == 200
+
+
+def test_critere_d_arret():
+    def jour(i, moteur):
+        base = {"ville": "NY", "jour": f"2026-{1 + i // 28:02d}-{1 + i % 28:02d}"}
+        return [{**base, "proba_moteur": moteur, "prix_marche": 0.9, "resultat": "yes"},
+                {**base, "proba_moteur": 1 - moteur, "prix_marche": 0.1, "resultat": "no"}]
+
+    mauvais = [r for i in range(100) for r in jour(i, 0.3)]
+    assert live.bilan(mauvais)["arret"]
+    assert not live.bilan(mauvais[:-2])["arret"]  # 99 ville-jours : trop tôt
+    assert not live.bilan([r for i in range(100) for r in jour(i, 0.95)])["arret"]

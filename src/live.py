@@ -33,6 +33,7 @@ KALSHI = "https://api.elections.kalshi.com/trade-api/v2"
 JOURNAL = DATA / "journal_simulation.csv"
 COMPAR = DATA / "moteur_vs_marche.csv"
 COLS_CMP = ["releve_utc", "ticker", "ville", "jour", "contrat", "proba_moteur", "prix_marche", "resultat"]
+ARRET_MIN = 100
 AVANT_H = 3  # comparaison notée à partir de 21h UTC la veille, une seule fois par ville et par jour
 COLS = ["vu_utc", "ticker", "ville", "jour", "contrat", "cote", "prix", "proba_moteur", "ecart", "resultat", "gain"]
 MOIS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
@@ -267,11 +268,13 @@ def bilan(rows):
         moteur.append(a), marche.append(b), ecarts.append(a - b)
     n = len(ecarts)
     if not n:
-        return {"notes": len(groups), "soldes": 0}
+        return {"notes": len(groups), "soldes": 0, "arret": False}
     m = sum(ecarts) / n
     se = (sum((e - m) ** 2 for e in ecarts) / (n - 1) / n) ** 0.5 if n > 1 else None
     return {"notes": len(groups), "soldes": n, "moteur": sum(moteur) / n, "marche": sum(marche) / n,
-            "ecart": m, "marge": 1.96 * se if se is not None else None}
+            "ecart": m, "marge": 1.96 * se if se is not None else None,
+            # critère d'arrêt fixé le 23/12/2026 : au moins ARRET_MIN ville-jours et écart positif au-delà de la marge
+            "arret": n >= ARRET_MIN and m - 1.96 * se > 0}
 
 
 def loop(name, fn, every):

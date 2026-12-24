@@ -43,8 +43,8 @@ def load(city, lead):
 
 def climo_sample(obs, day):
     tr = obs[obs.index < SPLIT]
-    doy = tr.index.dayofyear
-    d = abs(doy - day.dayofyear)
+    doy = tr.index.day_of_year
+    d = abs(doy - day.day_of_year)
     return tr[np.minimum(d, 366 - d) <= 15].values
 
 

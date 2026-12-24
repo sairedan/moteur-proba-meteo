@@ -47,13 +47,15 @@ input[type=range]{width:180px;accent-color:var(--moteur);vertical-align:middle}l
 <tr><td>Ancien bot, sans recalibration</td><td class="r">0,834</td><td class="r">65 %</td></tr>
 <tr><td>Recalibré sur 45 jours, incertitude élargie</td><td class="r">0,708</td><td class="r">80 %</td></tr></table></div>
 <p class="note">Les erreurs ne se comparent qu'à l'intérieur d'un même bloc. Une simple correction du biais fait aussi bien que la recalibration complète : l'essentiel du gain vient des biais de station.</p>
-<p><b>Sur les anciens prix, le marché est plus précis que le moteur.</b> Sur 489 ville-jours tirés au sort entre juillet 2025 et décembre 2026, prix de la veille à 23h UTC : erreur du moteur 0,680, du marché 0,638 (écart significatif à 95 %). Un mélange moitié moteur, moitié marché ne fait pas mieux que le marché seul (0,639). La règle de la simulation aurait rapporté 6,6 % des sommes engagées sur 802 positions, mais l'intervalle à 95 % va de −0,9 % à +14,4 % : on ne peut pas la distinguer de zéro, et la quantité disponible à ces prix n'est pas connue.</p>
+<p><b>Sur les anciens prix, le marché est plus précis que le moteur.</b> Sur 489 ville-jours tirés au sort entre juillet 2025 et décembre 2026, prix de la veille à 23h UTC : erreur du moteur 0,680, du marché 0,638 (écart significatif à 95 %). Un mélange moitié moteur, moitié marché ne fait pas mieux que le marché seul (0,639).</p>
+<p>Un pari simplifié sur les mêmes données (une seule décision la veille, alors que la simulation en direct prend le premier écart vu jusqu'à deux jours avant) donne +6,6 % des sommes engagées, mais ce chiffre ne tient pas : l'intervalle à 95 % va de −0,9 % à +14,4 % ; il tombe à +4,0 % avec 1 centime de coût en plus par contrat, à −0,8 % avec 3 centimes, et à 0,0 % avec des prévisions plus anciennes d'un jour, donc sûrement publiées au moment de décider.</p>
 <div id="ou"></div>
 <p class="note">Battre ces repères ne veut pas dire battre le marché : c'est la question que suit le bilan plus bas, depuis le 21 décembre 2026. <a href="https://github.com/sairedan/moteur-proba-meteo#readme">Méthode, limites et code sur GitHub</a></p></div>
 <div class="tabs" id="jours" role="group" aria-label="Jour"></div>
 <div class="grid"><aside><div class="card"><h2>Villes</h2><div id="villes"></div></div></aside>
 <section><div class="card" id="detail"></div>
-<div class="card"><h2>Écarts théoriques du moment</h2>
+<div class="card"><h2>Où le moteur et le marché divergent (diagnostic)</h2>
+<p><b>À lire d'abord :</b> sur les anciens prix, le marché est plus précis que le moteur. Un gros écart signale le plus souvent une erreur du moteur, pas une occasion. Ces lignes servent à alimenter la mesure, ce ne sont pas des conseils.</p>
 <p class="note"><label>Écart minimal, frais compris : <input type="range" id="seuil" min="2" max="30" value="8"> <b id="sv">8</b> points</label></p>
 <div class="scroll" id="signaux"></div></div>
 <div class="card"><h2>Le moteur est-il meilleur que le marché ?</h2><div id="bilan"></div></div>
@@ -119,7 +121,8 @@ function bilan(){const b=D.bilan,el=$('bilan');el.replaceChildren();const h=E('d
  if(!b.soldes)t+=b.notes?b.notes+" ville-jours attendent leur résultat.":"Premier relevé ce soir à partir de 22h, heure de Paris en hiver.";
  else if(b.marge==null||b.soldes<30)t+="Trop peu de jours pour conclure.";
  else t+=Math.abs(b.ecart)<b.marge?"Pour l'instant, la différence n'est pas distinguable du hasard.":b.ecart<0?"Sur cet échantillon, le moteur est plus précis que le marché.":"Sur cet échantillon, le marché est plus précis que le moteur.";
- el.append(E('p','note',t));el.append(E('p','note',"Critère d'arrêt, fixé le 23/12/2026 : si, après au moins 100 ville-jours soldés, l'erreur du moteur dépasse celle du marché au-delà de la marge à 95 %, le moteur sera déclaré moins bon que le marché et les écarts ne seront plus présentés comme une piste."))}
+ el.append(E('p','note',t));if(b.arret)el.append(E('p','',"Critère d'arrêt atteint : le moteur est déclaré moins bon que le marché ; les écarts ne sont pas une piste."));
+ el.append(E('p','note',`Avancement du critère : ${b.soldes} ville-jours soldés sur 100. `+"Critère d'arrêt, fixé le 23/12/2026 : si, après au moins 100 ville-jours soldés, l'erreur du moteur dépasse celle du marché au-delà de la marge à 95 %, le moteur sera déclaré moins bon que le marché et les écarts ne seront plus présentés comme une piste."))}
 const p100=x=>100*x.gain,dol=v=>(v>0?'+':'')+Math.round(v)+' $';
 function courbe(f){const box=E('div');box.append(E('h3','','P&L fictif cumulé, 100 contrats par position'));
  if(!f.length){box.append(E('p','note','La courbe apparaîtra avec les premières positions soldées.'));return box}

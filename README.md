@@ -59,7 +59,7 @@ Test de juillet 2025 à décembre 2026, 10 villes (LaGuardia pour New York), env
 CRPS moyen en degrés, °F et °C mélangés selon la ville : il sert à comparer les méthodes, pas à être lu seul.
 
 - **Référence simple :** corriger seulement le biais moyen des 45 derniers jours connus (dispersion : écart-type des
-  erreurs sur la même fenêtre) donne un Brier de 0,722 à J-1, aussi bon que l'EMOS (0,729 figé, 0,724 glissant). Figée
+  erreurs sur la même fenêtre, `src/reference_biais.py`) donne un Brier de 0,722 à J-1, aussi bon que l'EMOS (0,729 figé, 0,724 glissant). Figée
   avant juillet 2025, la même correction ne donne que 0,747. L'essentiel du gain vient des biais de station, et la
   recalibration complète n'apporte pas grand-chose de plus qu'une correction tenue à jour.
 - **Contre la climatologie :** EMOS gagne dans les 11 stations aux deux échéances (IC 95 % entièrement sous zéro).
@@ -94,8 +94,14 @@ entre juillet 2025 et décembre 2026 (le débit public de Kalshi n'a pas permis 
 | Mélange 50 / 50 | 0,639 | 274 | +2,1 % (de −13 % à +18 %) |
 
 - L'écart de Brier moteur - marché est de +0,042 (IC 95 % : +0,018 à +0,065) : **le moteur est moins précis que le marché**.
-- Le rendement positif de la règle n'est pas distinguable de zéro. Il suppose 100 contrats disponibles au cours affiché,
-  ce qui n'est pas vérifié, et ne doit pas être lu comme un avantage.
+- Ce n'est **pas** la règle du direct : ici une seule décision la veille à 23h UTC, alors que la simulation en direct
+  prend le premier écart vu, à chaque passage, jusqu'à deux jours avant.
+- Le rendement de +6,6 % est fragile : non distinguable de zéro ; +4,0 % avec 1 centime de coût d'exécution de plus par
+  contrat, -0,8 % avec 3 centimes. La quantité disponible au cours affiché n'est pas connue.
+- Heure de publication des prévisions : la série « à 24 h » d'Open-Meteo est datée du calcul du modèle, pas de sa mise
+  en ligne quelques heures plus tard. Avec la série « à 48 h », sûrement disponible à l'heure de la décision, le Brier
+  du moteur passe à 0,709 (marché 0,636) et le rendement à 0,0 %. Le même point vaut pour les scores à J-1 plus haut :
+  ils sont sans doute un peu favorables au moteur.
 - Le mélange ne bat pas le marché : sur ces données, le moteur n'apporte pas d'information démontrée en plus des prix.
 - Intervalles par bootstrap par blocs d'une semaine. Le moteur et son facteur 1,13 ont été choisis sur des données
   antérieures, mais le facteur a été ajouté après avoir vu le défaut sur cette période.
@@ -121,7 +127,8 @@ par ville et par jour, puis comparées au résultat officiel (score de Brier). R
 
 Critère d'arrêt, fixé le 23/12/2026 (après les premiers résultats) : si, après au moins 100 ville-jours soldés, l'erreur
 du moteur dépasse celle du marché au-delà de la marge à 95 %, le moteur est déclaré moins bon que le marché et ses
-écarts ne sont plus présentés comme une piste.
+écarts ne sont plus présentés comme une piste. Le critère est calculé dans `src/live.py` (`bilan`) et son avancement
+est affiché sur la page.
 
 ### Version site internet
 `src/publish_site.py` fait un relevé et génère une page statique dans `public/`. Le workflow `.github/workflows/site.yml`
@@ -141,12 +148,28 @@ ajout est daté par un commit. Les prix du site ont donc un retard de 15 minutes
   exécutables historiques, et ces marchés ne sont pas accessibles depuis la France.
 
 ## Lancer
+Python 3.12 ou plus. Les données déjà téléchargées (`data/`) sont dans le dépôt : tests, évaluation et test sur anciens
+prix se relancent sans rien retélécharger, sauf la liste des contrats Kalshi.
+
+Windows :
 ```
-.venv\Scripts\python src\fetch_obs.py
-.venv\Scripts\python src\nightly.py      # prévisions, recalibration, évaluation, tableau de bord
-.venv\Scripts\python src\backtest_marche.py   # anciens prix Kalshi (long, reprend où il s'est arrêté)
-.venv\Scripts\python -m pytest tests
+git clone https://github.com/sairedan/moteur-proba-meteo
+cd moteur-proba-meteo
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
 ```
+Linux ou macOS : remplacer l'activation par `source .venv/bin/activate`.
+
+```
+python -m pytest tests
+python src/evaluate.py lead1          # scores du tableau, J-1 (lead2 pour J-2)
+python src/reference_biais.py         # correction simple du biais (0,722)
+python src/backtest_marche.py         # anciens prix Kalshi
+python src/live.py                    # tableau de bord local
+```
+Pour repartir de zéro (long, quotas gratuits) : `python src/fetch_obs.py`, puis `python src/nightly.py`
+(prévisions, recalibration, évaluation) et `python src/market_stations.py` (stations Kalshi).
 
 ## Sources des données
 Prévisions : [Open-Meteo](https://open-meteo.com) (CC BY 4.0). Relevés METAR et rapports CLI :
