@@ -37,10 +37,17 @@ input[type=range]{width:180px;accent-color:var(--moteur);vertical-align:middle}l
 <div class="live"><span><i class="dot" id="dot"></i><span id="etat">connexion…</span></span><span id="horloge"></span><span id="prochain"></span></div></header>
 <div class="card resume"><h2>Ce que teste ce projet</h2>
 <p>Peut-on prévoir la <b>probabilité</b> que la température maximale d'une ville tombe dans une tranche de 1 °C ou 2 °F, et quand le modèle annonce 30 %, cela arrive-t-il 30 % du temps ? Quatre modèles météo sont combinés, puis recalibrés sur les relevés officiels. Les probabilités sont ensuite comparées aux prix publics de Kalshi, un marché de prédiction américain. Tout est simulé : aucun ordre, aucun argent.</p>
-<div class="scroll"><table><tr><th>Test de juillet 2025 à décembre 2026, veille pour lendemain, 10 villes</th><th class="r">Erreur (Brier, bas = mieux)</th><th class="r">Intervalle à 80 %</th></tr>
+<div class="scroll"><table><tr><th>Juillet 2025 à décembre 2026, veille pour lendemain</th><th class="r">Erreur (Brier, bas = mieux)</th><th class="r">Intervalle à 80 %</th></tr>
+<tr><th colspan="3">10 villes, réglages appris avant juillet 2025</th></tr>
 <tr><td>Moyennes passées (climatologie)</td><td class="r">0,918</td><td class="r">–</td></tr>
 <tr><td>Ancien bot, sans recalibration</td><td class="r">0,771</td><td class="r">79 %</td></tr>
-<tr><td>Modèle recalibré, réglages figés</td><td class="r">0,729</td><td class="r">80 %</td></tr></table></div>
+<tr><td>Modèle recalibré, réglages figés</td><td class="r">0,729</td><td class="r">80 %</td></tr>
+<tr><td>Simple correction du biais sur 45 jours</td><td class="r">0,722</td><td class="r">–</td></tr>
+<tr><th colspan="3">4 stations Kalshi : le modèle réellement opposé au marché</th></tr>
+<tr><td>Ancien bot, sans recalibration</td><td class="r">0,834</td><td class="r">65 %</td></tr>
+<tr><td>Recalibré sur 45 jours, incertitude élargie</td><td class="r">0,708</td><td class="r">80 %</td></tr></table></div>
+<p class="note">Les erreurs ne se comparent qu'à l'intérieur d'un même bloc. Une simple correction du biais fait aussi bien que la recalibration complète : l'essentiel du gain vient des biais de station.</p>
+<div id="ou"></div>
 <p class="note">Battre ces repères ne veut pas dire battre le marché : c'est la question que suit le bilan plus bas, depuis le 21 décembre 2026. <a href="https://github.com/sairedan/moteur-proba-meteo#readme">Méthode, limites et code sur GitHub</a></p></div>
 <div class="tabs" id="jours" role="group" aria-label="Jour"></div>
 <div class="grid"><aside><div class="card"><h2>Villes</h2><div id="villes"></div></div></aside>
@@ -77,26 +84,33 @@ function rendu(){if(!D||!D.villes.length||dec===null)return;
  const v=D.villes.find(x=>x.cle===ville)||D.villes[0];ville=v.cle;
  $('jours').replaceChildren(...v.jours.map(j=>{const b=E('button','',["Aujourd'hui","Demain","Après-demain"][j.decalage]+' · '+dateFr(j.date));b.setAttribute('aria-pressed',j.decalage===dec);b.onclick=()=>{dec=j.decalage;rendu()};return b}));
  $('villes').replaceChildren(...D.villes.map(x=>{const j=x.jours[dec],b=E('button','ville');b.setAttribute('aria-pressed',x.cle===ville);const g=E('span');g.append(E('span','',x.nom),E('br'),E('small','',x.heure+' sur place'));
-  if(x.kalshi){g.append(' ');g.append(E('span','tag','marché'))}b.append(g,E('b','',j?n1(j.mu)+' °'+x.unite:'–'));b.onclick=()=>{ville=x.cle;rendu()};return b}));
+  if(x.kalshi){g.append(' ');g.append(E('span','tag','marché'))}b.append(g,E('b','',j?n1(Math.max(j.mu,j.observe?j.observe.max:-Infinity))+' °'+x.unite:'–'));b.onclick=()=>{ville=x.cle;rendu()};return b}));
  const j=v.jours[dec],d=$('detail');d.replaceChildren();if(!j)return;
  d.append(E('h2','',v.nom+' · '+dateFr(j.date)));const h=E('div','hero');
- const z=1.2816*j.sd;[[n1(j.mu)+' °'+v.unite,'maximum attendu'],[n1(j.mu-z)+' à '+n1(j.mu+z),'fourchette à 80 %'],...(j.observe?[[n1(j.observe.max)+' °'+v.unite,'déjà relevé, dernier point '+j.observe.heure]]:[])].forEach(([a,b])=>{const q=E('div');q.append(E('div','n',a),E('div','k',b));h.append(q)});d.append(h);
- if(D.calibration)d.append(E('p','note',`Recalibration sur les relevés officiels jusqu'au ${dateFr(D.calibration)}${(Date.now()-new Date(D.calibration+'T12:00'))/864e5>7?' : ancienne de plus d\'une semaine, à prendre avec prudence':''}. Depuis le 23/12/2026, l'incertitude est élargie de 13 % (les probabilités notées avant restent telles quelles).`));
+ const z=1.2816*j.sd,o=j.observe?j.observe.max:-Infinity;[[n1(Math.max(j.mu,o))+' °'+v.unite,'maximum attendu'],[j.mu+z<=o?'au moins '+n1(o):n1(Math.max(j.mu-z,o))+' à '+n1(j.mu+z),'fourchette à 80 %'],...(j.observe?[[n1(j.observe.max)+' °'+v.unite,'déjà relevé, dernier point '+j.observe.heure]]:[])].forEach(([a,b])=>{const q=E('div');q.append(E('div','n',a),E('div','k',b));h.append(q)});d.append(h);
+ if(j.observe&&j.observe.max>j.mu)d.append(E('p','note',`Le relevé du jour dépasse déjà la prévision (${n1(j.mu)} °${v.unite}) : le moteur avait prévu trop bas.`));
+ if(!v.kalshi)d.append(E('p','note',"Réglages figés, appris avant juillet 2025. Cette ville n'est comparée à aucun marché."));
+ if(v.kalshi&&D.calibration)d.append(E('p','note',`Recalibration sur les relevés officiels jusqu'au ${dateFr(D.calibration)}${(Date.now()-new Date(D.calibration+'T12:00'))/864e5>7?' : ancienne de plus d\'une semaine, à prendre avec prudence':''}. Depuis le 23/12/2026, l'incertitude est élargie de 13 % (les probabilités notées avant restent telles quelles).`));
  d.append(E('p','note','Modèles bruts : '+Object.entries(j.modeles).map(([m,x])=>m.toUpperCase()+' '+n1(x)).join(' · ')));
  if(j.decalage===0)d.append(E('p','note',"Journée en cours : le marché suit les relevés en temps réel, le moteur ne connaît que le maximum déjà atteint. Les écarts du jour ne sont pas retenus."));
- if(!j.contrats.length){d.append(E('p','note',v.kalshi?"Le marché de ce jour n'est pas encore ouvert. Il apparaîtra ici automatiquement.":"Pas de marché Kalshi relié à cette station : prévision seule."));}
+ if(!j.contrats.length){d.append(E('p','note',v.kalshi&&D.erreurs.prix?"Prix Kalshi momentanément indisponibles : seule la prévision du moteur est affichée.":v.kalshi?"Le marché de ce jour n'est pas encore ouvert. Il apparaîtra ici automatiquement.":"Pas de marché Kalshi relié à cette station : prévision seule."));}
  else{const l=E('div','leg');[['moteur','Moteur'],['marche','Marché (milieu achat-vente)']].forEach(([c,t])=>{const s=E('span'),i=E('i');i.style.background=`var(--${c})`;s.append(i,t);l.append(s)});d.append(l);
   const t=tableau([['Contrat'],['Probabilité'],['Moteur','r'],['Marché','r'],['Achat / vente','r'],['Prix récent']]),max=Math.max(...j.contrats.flatMap(c=>[c.proba,mid(c)||0]),.01);
   j.contrats.forEach(c=>{const m=mid(c),b=E('div');[['a',c.proba,'Moteur'],['m',m||0,'Marché']].forEach(([k,p,n])=>{const x=E('div','bar '+k);x.style.width=Math.max(p/max*100,.6)+'%';x.title=n+' : '+pc(p);b.append(x)});
    const tr=E('tr',old[c.ticker]!==undefined&&old[c.ticker]!==m?'flash':'');t.append(row(tr,[[c.contrat],[b,'b'],[pc(c.proba),'r'],[pc(m),'r'],[pc(c.ask)+' / '+pc(c.bid),'r'],[spark(c.hist)]]))});
   const s=E('div','scroll');s.append(t);d.append(s)}
- signaux();bilan();simu()}
+ signaux();bilan();simu();ou()}
+function ou(){const el=$('ou'),b=D.bilan,S=D.simulation,f=S.filter(x=>x.resultat),g=f.reduce((a,x)=>a+p100(x),0),n3=x=>x.toFixed(3).replace('.',',');
+ const t=E('p');t.append(E('b','','Où en est la comparaison avec le marché. '));
+ t.append(b.soldes?`Sur ${b.soldes} ville-jours soldés, l'erreur du moteur est de ${n3(b.moteur)} contre ${n3(b.marche)} pour le marché (bas = mieux)${b.soldes<30?', trop peu pour conclure':''}. `:'Aucun ville-jour soldé pour l\'instant. ');
+ if(f.length)t.append(`La simulation a soldé ${f.length} positions, ${f.filter(x=>x.resultat==='gagné').length} gagnantes, pour ${dol(g)} fictifs.`);
+ el.replaceChildren(t)}
 function signaux(){const s=+$('seuil').value/100;$('sv').textContent=$('seuil').value;const L=[],J=[];
  D.villes.forEach(v=>v.jours.forEach(j=>j.contrats.forEach(c=>{const b=best(c);if(b&&b[1]>=s&&(c.volume||0)>=D.volume_min)(j.decalage?L:J).push([v,j,c,b])})));
  const el=$('signaux'),tab=X=>{X.sort((a,b)=>b[3][1]-a[3][1]);const t=tableau([['Ville'],['Jour'],['Contrat'],['Selon le moteur'],['Moteur','r'],['Prix','r'],['Écart net','r']]);t.className='ecarts';
   X.forEach(([v,j,c,b])=>{const o=b[0]==='OUI';t.append(row(E('tr'),[[v.nom],[court(j.date)],[c.contrat],[E('span','sig',b[0]+' plus probable')],[pc(o?c.proba:1-c.proba),'r'],[pc(o?c.ask:1-c.bid),'r'],[pts(b[1]),'r']]))});return t};
  const ouvert=D.villes.some(v=>v.jours.some(j=>j.decalage&&j.contrats.length));el.replaceChildren(E('h3','','Demain et après-demain (suivis en simulation)'));
- el.append(L.length?tab(L):E('p','note',ouvert?'Aucun écart au-dessus du seuil.':"Ces marchés ouvrent dans l'après-midi, vers 16h heure de Paris. Les écarts s'afficheront dès les premiers prix."));
+ el.append(L.length?tab(L):E('p','note',D.erreurs.prix?'Prix Kalshi momentanément indisponibles.':ouvert?'Aucun écart au-dessus du seuil.':"Ces marchés ouvrent dans l'après-midi, vers 16h heure de Paris. Les écarts s'afficheront dès les premiers prix."));
  if(J.length)el.append(E('h3','',"Aujourd'hui (pour information, non comptés)"),E('p','note',"Le marché voit les relevés de la journée, pas le moteur : un gros écart ici signale le plus souvent que le moteur se trompe."),tab(J))}
 function bilan(){const b=D.bilan,el=$('bilan');el.replaceChildren();const h=E('div','hero'),f=x=>x.toFixed(3).replace('.',',');
  [[b.soldes,'ville-jours notés et soldés'],[b.soldes?f(b.moteur):'–','erreur du moteur'],[b.soldes?f(b.marche):'–','erreur du marché']].forEach(([a,k])=>{const q=E('div');q.append(E('div','n',a),E('div','k',k));h.append(q)});el.append(h);
@@ -121,10 +135,10 @@ function simu(){const S=D.simulation,f=S.filter(x=>x.resultat),g=f.reduce((a,x)=
  el.append(E('p','note',`Règle fixée d'avance : premier écart net d'au moins ${Math.round(D.seuil*100)} points, avec au moins ${D.volume_min} contrats échangés, sur un marché de demain ou d'après-demain, vu pendant que ce programme tourne. Chaque position compte comme 100 contrats achetés au prix affiché (chaque contrat gagnant paie 1 $), frais Kalshi estimés déduits, sans argent réel. En dessous d'une centaine de positions soldées, le résultat ne prouve rien.`));
  const vj=new Set(S.map(x=>x.ville+x.jour)).size;
  el.append(E('p','note',`Limites : les ${S.length} positions ne portent que sur ${vj} couples ville-jour, et celles d'un même couple gagnent ou perdent ensemble. La quantité réellement disponible au prix affiché n'est pas vérifiée. Certains signaux sont pris plus tôt que l'échéance testée. À 100 contrats, la somme engagée varie avec le prix : le taux de réussite seul ne dit rien du résultat.`));
- if(S.length){const t=tableau([['Vu (UTC)'],['Ville'],['Jour'],['Contrat'],['Côté'],['Prix','r'],['Résultat','r'],['100 contrats','r']]);t.className='sim';S.slice(-30).reverse().forEach(x=>t.append(row(E('tr'),[[x.vu_utc],[x.ville.split(' (')[0]],[court(x.jour)],[x.contrat],[x.cote],[pc(+x.prix),'r'],[x.resultat||'en cours','r'],[x.resultat?dol(p100(x)):'–','r']])));const s=E('div','scroll');s.append(t);el.append(s)}}
+ if(S.length){const t=tableau([['Vu (UTC)'],['Ville'],['Jour'],['Contrat'],['Côté'],['Prix','r'],['Résultat','r'],['100 contrats','r']]);t.className='sim';S.slice().reverse().forEach(x=>t.append(row(E('tr'),[[x.vu_utc],[x.ville.split(' (')[0]],[court(x.jour)],[x.contrat],[x.cote],[pc(+x.prix),'r'],[x.resultat||'en cours','r'],[x.resultat?dol(p100(x)):'–','r']])));const s=E('div','scroll');s.append(t);el.append(s)}}
 async function maj(){try{const r=await fetch(SITE?'etat.json?'+Date.now():'/api/etat');const n=await r.json();if(D)D.villes.forEach(v=>v.jours.forEach(j=>j.contrats.forEach(c=>old[c.ticker]=mid(c))));D=n;last=Date.now();
   if(!ville&&D.villes.length)ville=D.villes[0].cle;
-  if(dec===null&&D.villes.length&&D.t_prix)dec=D.villes.some(v=>v.jours.some(j=>j.decalage===1&&j.contrats.length))?1:0;
+  if(dec===null&&D.villes.length)dec=D.villes.some(v=>v.jours.some(j=>j.decalage===1&&j.contrats.length))?1:0;
   const err=Object.keys(D.erreurs),age=D.t_prix?Date.now()/1000-D.t_prix:null;$('dot').className='dot'+(err.length||age==null||age>(SITE?7200:90)?' off':'');
   $('etat').textContent=err.length?'source momentanément indisponible ('+err.join(', ')+') : dernières données reçues':!D.villes.length?'chargement des prévisions…':SITE?'relevés automatiques':'en direct';rendu()}
  catch(e){$('dot').className='dot off';$('etat').textContent='programme arrêté'}}

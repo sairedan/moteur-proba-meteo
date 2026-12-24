@@ -56,6 +56,10 @@ Test de juillet 2025 à décembre 2026, 10 villes (LaGuardia pour New York), env
 
 CRPS moyen en degrés, °F et °C mélangés selon la ville : il sert à comparer les méthodes, pas à être lu seul.
 
+- **Référence simple :** corriger seulement le biais moyen des 45 derniers jours connus (dispersion : écart-type des
+  erreurs sur la même fenêtre) donne un Brier de 0,722 à J-1, aussi bon que l'EMOS (0,729 figé, 0,724 glissant). Figée
+  avant juillet 2025, la même correction ne donne que 0,747. L'essentiel du gain vient des biais de station, et la
+  recalibration complète n'apporte pas grand-chose de plus qu'une correction tenue à jour.
 - **Contre la climatologie :** EMOS gagne dans les 11 stations aux deux échéances (IC 95 % entièrement sous zéro).
 - **Contre le bot brut :** à J-1, EMOS figé fait mieux dans 8 stations sur 11, à égalité à Tokyo et Lucknow, et moins
   bien à JFK. L'essentiel du gain vient des biais de station : à Miami, les modèles sont trop froids de 1,9 °F en moyenne.
