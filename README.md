@@ -6,6 +6,8 @@ ces probabilités sont-elles fiables ? Autrement dit, quand le moteur annonce 30
 
 **Site en ligne :** https://sairedan.github.io/moteur-proba-meteo/
 
+**Face au marché** (anciens prix Kalshi, 489 ville-jours) : **le marché est plus précis que le moteur**. Détail plus bas.
+
 **En bref** (test de juillet 2025 à décembre 2026, veille pour lendemain) : le modèle recalibré fait mieux que la
 climatologie (Brier 0,729 contre 0,918) et que l'ancien bot (0,771), et son intervalle à 80 % contient le relevé
 80 % du temps. Cela ne prouve aucun avantage contre un marché : cette question est suivie en direct, sans argent,
@@ -79,6 +81,25 @@ CRPS moyen en degrés, °F et °C mélangés selon la ville : il sert à compare
 Graphiques : `results/reliability_lead1.png`, `results/brier_by_city_lead1.png` (et `lead2`). Le tableau de bord utilise
 EMOS glissant, pour suivre la dérive des biais.
 
+## Sur les anciens prix Kalshi
+`src/backtest_marche.py` rejoue la règle sur les contrats réglés des quatre stations : la veille à 23h UTC, moteur en
+ligne (45 jours, incertitude élargie) contre cours de clôture de l'heure. 489 ville-jours, en journées tirées au sort
+entre juillet 2025 et décembre 2026 (le débit public de Kalshi n'a pas permis de tout télécharger ; données dans
+`data/kalshi_historique.csv`).
+
+| | Brier (bas = mieux) | Positions | Rendement sur les sommes engagées (IC 95 %) |
+|---|---|---|---|
+| Marché seul | 0,638 | – | – |
+| Moteur seul | 0,680 | 802 | +6,6 % (de −0,9 % à +14,4 %) |
+| Mélange 50 / 50 | 0,639 | 274 | +2,1 % (de −13 % à +18 %) |
+
+- L'écart de Brier moteur - marché est de +0,042 (IC 95 % : +0,018 à +0,065) : **le moteur est moins précis que le marché**.
+- Le rendement positif de la règle n'est pas distinguable de zéro. Il suppose 100 contrats disponibles au cours affiché,
+  ce qui n'est pas vérifié, et ne doit pas être lu comme un avantage.
+- Le mélange ne bat pas le marché : sur ces données, le moteur n'apporte pas d'information démontrée en plus des prix.
+- Intervalles par bootstrap par blocs d'une semaine. Le moteur et son facteur 1,13 ont été choisis sur des données
+  antérieures, mais le facteur a été ajouté après avoir vu le défaut sur cette période.
+
 ## Tableau de bord en direct
 Double-clic sur `Tableau de bord en direct.bat` (ou `python src/live.py`), page locale http://127.0.0.1:8765.
 - Prix publics Kalshi relus toutes les 20 s (New York, Miami, Dallas, Seattle), prévisions toutes les 30 min, trois jours glissants.
@@ -108,7 +129,7 @@ le lance environ toutes les 15 minutes (GitHub peut prendre du retard) et à cha
 ajout est daté par un commit. Les prix du site ont donc un retard de 15 minutes ou plus.
 
 ## Limites
-- Une seule période de test (18 mois). Aucun avantage démontré contre un prix de marché : la simulation en direct commence le 21/12/2026.
+- Une seule période de test (18 mois). Aucun avantage démontré contre un prix de marché ; la simulation en direct a commencé le 21/12/2026.
 - Le max horaire METAR peut manquer un pic bref entre deux relevés.
 - Les stations retenues sont celles du code du bot, plus KLGA pour New York. Les règles exactes de chaque marché
   sont à vérifier sur leur page.
@@ -123,6 +144,7 @@ ajout est daté par un commit. Les prix du site ont donc un retard de 15 minutes
 ```
 .venv\Scripts\python src\fetch_obs.py
 .venv\Scripts\python src\nightly.py      # prévisions, recalibration, évaluation, tableau de bord
+.venv\Scripts\python src\backtest_marche.py   # anciens prix Kalshi (long, reprend où il s'est arrêté)
 .venv\Scripts\python -m pytest tests
 ```
 

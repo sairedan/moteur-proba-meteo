@@ -47,6 +47,7 @@ input[type=range]{width:180px;accent-color:var(--moteur);vertical-align:middle}l
 <tr><td>Ancien bot, sans recalibration</td><td class="r">0,834</td><td class="r">65 %</td></tr>
 <tr><td>Recalibré sur 45 jours, incertitude élargie</td><td class="r">0,708</td><td class="r">80 %</td></tr></table></div>
 <p class="note">Les erreurs ne se comparent qu'à l'intérieur d'un même bloc. Une simple correction du biais fait aussi bien que la recalibration complète : l'essentiel du gain vient des biais de station.</p>
+<p><b>Sur les anciens prix, le marché est plus précis que le moteur.</b> Sur 489 ville-jours tirés au sort entre juillet 2025 et décembre 2026, prix de la veille à 23h UTC : erreur du moteur 0,680, du marché 0,638 (écart significatif à 95 %). Un mélange moitié moteur, moitié marché ne fait pas mieux que le marché seul (0,639). La règle de la simulation aurait rapporté 6,6 % des sommes engagées sur 802 positions, mais l'intervalle à 95 % va de −0,9 % à +14,4 % : on ne peut pas la distinguer de zéro, et la quantité disponible à ces prix n'est pas connue.</p>
 <div id="ou"></div>
 <p class="note">Battre ces repères ne veut pas dire battre le marché : c'est la question que suit le bilan plus bas, depuis le 21 décembre 2026. <a href="https://github.com/sairedan/moteur-proba-meteo#readme">Méthode, limites et code sur GitHub</a></p></div>
 <div class="tabs" id="jours" role="group" aria-label="Jour"></div>
