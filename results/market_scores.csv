@@ -1,25 +1,25 @@
 station,lead,méthode,jours,brier,crps,biais,couverture_80
-KNYC,lead1,bot brut,539,0.788,1.494,0.407,0.742
-KNYC,lead1,EMOS glissant,539,0.705,1.116,0.078,0.768
-KNYC,lead1,EMOS glissant élargi,539,0.706,1.116,0.078,0.811
-KNYC,lead2,bot brut,542,0.813,1.696,0.549,0.693
-KNYC,lead2,EMOS glissant,542,0.756,1.326,0.142,0.748
-KNYC,lead2,EMOS glissant élargi,542,0.755,1.324,0.142,0.796
-KMIA,lead1,bot brut,535,0.891,1.882,2.605,0.544
-KMIA,lead1,EMOS glissant,535,0.644,0.91,-0.091,0.739
-KMIA,lead1,EMOS glissant élargi,535,0.643,0.908,-0.091,0.784
-KMIA,lead2,bot brut,541,0.817,1.519,1.948,0.711
-KMIA,lead2,EMOS glissant,541,0.671,0.984,-0.052,0.752
-KMIA,lead2,EMOS glissant élargi,541,0.671,0.981,-0.052,0.792
-KDFW,lead1,bot brut,533,0.842,1.762,1.828,0.622
-KDFW,lead1,EMOS glissant,533,0.755,1.312,0.066,0.756
-KDFW,lead1,EMOS glissant élargi,533,0.753,1.31,0.066,0.799
-KDFW,lead2,bot brut,541,0.827,1.789,1.135,0.682
-KDFW,lead2,EMOS glissant,541,0.774,1.542,0.035,0.747
-KDFW,lead2,EMOS glissant élargi,541,0.774,1.54,0.035,0.793
-KSEA,lead1,bot brut,537,0.82,1.534,1.508,0.685
-KSEA,lead1,EMOS glissant,537,0.728,1.233,-0.323,0.774
-KSEA,lead1,EMOS glissant élargi,537,0.729,1.234,-0.323,0.812
-KSEA,lead2,bot brut,541,0.827,1.673,1.312,0.703
-KSEA,lead2,EMOS glissant,541,0.762,1.454,-0.44,0.763
-KSEA,lead2,EMOS glissant élargi,541,0.76,1.454,-0.44,0.8
+KNYC,lead1,bot brut,540,0.788,1.494,0.412,0.743
+KNYC,lead1,EMOS glissant,540,0.704,1.115,0.079,0.769
+KNYC,lead1,EMOS glissant élargi,540,0.706,1.115,0.079,0.811
+KNYC,lead2,bot brut,543,0.813,1.696,0.553,0.694
+KNYC,lead2,EMOS glissant,543,0.756,1.325,0.144,0.749
+KNYC,lead2,EMOS glissant élargi,543,0.754,1.323,0.144,0.797
+KMIA,lead1,bot brut,536,0.891,1.88,2.597,0.545
+KMIA,lead1,EMOS glissant,536,0.644,0.912,-0.096,0.74
+KMIA,lead1,EMOS glissant élargi,536,0.643,0.909,-0.096,0.784
+KMIA,lead2,bot brut,542,0.817,1.527,1.93,0.709
+KMIA,lead2,EMOS glissant,542,0.672,0.993,-0.067,0.75
+KMIA,lead2,EMOS glissant élargi,542,0.672,0.991,-0.067,0.791
+KDFW,lead1,bot brut,534,0.842,1.762,1.829,0.622
+KDFW,lead1,EMOS glissant,534,0.755,1.31,0.066,0.756
+KDFW,lead1,EMOS glissant élargi,534,0.753,1.308,0.066,0.8
+KDFW,lead2,bot brut,542,0.826,1.788,1.136,0.682
+KDFW,lead2,EMOS glissant,542,0.774,1.541,0.033,0.748
+KDFW,lead2,EMOS glissant élargi,542,0.774,1.539,0.033,0.793
+KSEA,lead1,bot brut,538,0.821,1.535,1.511,0.684
+KSEA,lead1,EMOS glissant,538,0.729,1.233,-0.318,0.774
+KSEA,lead1,EMOS glissant élargi,538,0.729,1.234,-0.318,0.812
+KSEA,lead2,bot brut,542,0.827,1.674,1.315,0.702
+KSEA,lead2,EMOS glissant,542,0.762,1.454,-0.435,0.763
+KSEA,lead2,EMOS glissant élargi,542,0.761,1.454,-0.435,0.801
