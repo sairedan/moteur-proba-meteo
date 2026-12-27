@@ -48,25 +48,18 @@ input[type=range]{width:180px;accent-color:var(--moteur);vertical-align:middle}l
 <tr><td>Recalibré sur 45 jours, incertitude élargie</td><td class="r">0,708</td><td class="r">80 %</td></tr></table></div>
 <p class="note">Les erreurs ne se comparent qu'à l'intérieur d'un même bloc. Une simple correction du biais fait aussi bien que la recalibration complète : l'essentiel du gain vient des biais de station.</p>
 <p><b>Sur les anciens prix, le marché est plus précis que le moteur.</b> Sur 489 ville-jours tirés au sort entre juillet 2025 et décembre 2026, prix de la veille à 23h UTC : erreur du moteur 0,680, du marché 0,638 (écart significatif à 95 %). Un mélange moitié moteur, moitié marché ne fait pas mieux que le marché seul (0,639).</p>
-<p>Un pari simplifié sur les mêmes données (une seule décision la veille, alors que la simulation en direct prend le premier écart vu jusqu'à deux jours avant) donne +6,6 % des sommes engagées, mais ce chiffre ne tient pas : l'intervalle à 95 % va de −0,9 % à +14,4 % ; il tombe à +4,0 % avec 1 centime de coût en plus par contrat, à −0,8 % avec 3 centimes, et à 0,0 % avec des prévisions plus anciennes d'un jour, donc sûrement publiées au moment de décider.</p>
+<p>Un pari simplifié sur les mêmes données (une seule décision la veille, alors que l'ancienne règle en direct prenait le premier écart vu jusqu'à deux jours avant) donne +6,6 % des sommes engagées, mais ce chiffre ne tient pas : l'intervalle à 95 % va de −0,9 % à +14,4 % ; il tombe à +4,0 % avec 1 centime de coût en plus par contrat, à −0,8 % avec 3 centimes, et à 0,0 % avec des prévisions plus anciennes d'un jour, donc sûrement publiées au moment de décider.</p>
 <div id="ou"></div>
 <p class="note">Battre ces repères ne veut pas dire battre le marché : c'est la question que suit le bilan plus bas, depuis le 21 décembre 2026. <a href="https://github.com/sairedan/moteur-proba-meteo#readme">Méthode, limites et code sur GitHub</a></p></div>
+<div class="card"><h2>La stratégie suivie en direct, sans argent</h2>
+<p>La veille au soir, une seule fois par ville : cinq modèles météo recalés sur les relevés, mélangés au prix du marché (60 % / 40 %). Position fictive de 100 contrats seulement si l'écart, frais compris, atteint 12 points.</p>
+<p class="note">Sur les anciens prix, cette règle a donné +19,5 % sur 110 positions, avec un intervalle à 95 % de −5,7 % à +45 % : <b>aucun avantage n'est démontré</b>. En direct elle peut faire moins bien. Jugement après 100 positions soldées. <a href="https://github.com/sairedan/moteur-proba-meteo/blob/main/results/strategie_direct.md">Règles fixées le 27/12/2026</a>. Cette page n'invite pas à parier.</p>
+<div id="strat"></div></div>
 <div class="tabs" id="jours" role="group" aria-label="Jour"></div>
 <div class="grid"><aside><div class="card"><h2>Villes</h2><div id="villes"></div></div></aside>
 <section><div class="card" id="detail"></div>
-<div class="card"><h2>Où le moteur et le marché divergent (diagnostic)</h2>
-<p><b>À lire d'abord :</b> sur les anciens prix, le marché est plus précis que le moteur. Un gros écart signale le plus souvent une erreur du moteur, pas une occasion. Ces lignes servent à alimenter la mesure, ce ne sont pas des conseils.</p>
-<p class="note"><label>Écart minimal, frais compris : <input type="range" id="seuil" min="2" max="30" value="8"> <b id="sv">8</b> points</label></p>
-<div class="scroll" id="signaux"></div></div>
 <div class="card"><h2>Le moteur est-il meilleur que le marché ?</h2><div id="bilan"></div></div>
-<div class="card"><h2>Simulation, sans argent</h2><div id="simu"></div></div>
-<div class="card"><h2>Lire un écart</h2><ul class="note">
-<li><b>OUI</b> : le moteur juge la tranche plus probable que son prix. Le contrat OUI paie 1 $ si le maximum officiel tombe dedans.</li>
-<li><b>NON</b> : le moteur juge la tranche moins probable que son prix. Le contrat NON paie 1 $ si le maximum tombe ailleurs.</li>
-<li><b>Tranches voisines</b> : l'erreur habituelle est de 1 à 2 °F. Deux tranches côte à côte couvrent mieux le scénario central, mais coûtent deux prix et deux fois les frais.</li>
-<li><b>Très gros écart</b> (par exemple 2 % contre 40 %) : le plus probable est que le moteur se trompe. Il ne regarde pas les prix et ignore ce que le marché sait.</li>
-<li><b>Ne rien faire</b> : c'est le cas normal. Un gros écart vient souvent d'une information que le marché a et que le moteur n'a pas.</li>
-<li>Rien ici n'est un conseil. Aucun avantage n'est démontré tant que la simulation n'a pas soldé un nombre suffisant de contrats. Cette page n'invite pas à parier ; l'accès à ces marchés est réglementé et dépend du pays.</li></ul></div>
+<div class="card"><h2>Ancienne règle, arrêtée le 28/12/2026</h2><details><summary class="note">Voir son historique, conservé tel quel</summary><div id="simu"></div></details></div>
 </section></div></main>
 <script>
 const $=s=>document.getElementById(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -102,19 +95,17 @@ function rendu(){if(!D||!D.villes.length||dec===null)return;
   j.contrats.forEach(c=>{const m=mid(c),b=E('div');[['a',c.proba,'Moteur'],['m',m||0,'Marché']].forEach(([k,p,n])=>{const x=E('div','bar '+k);x.style.width=Math.max(p/max*100,.6)+'%';x.title=n+' : '+pc(p);b.append(x)});
    const tr=E('tr',old[c.ticker]!==undefined&&old[c.ticker]!==m?'flash':'');t.append(row(tr,[[c.contrat],[b,'b'],[pc(c.proba),'r'],[pc(m),'r'],[pc(c.ask)+' / '+pc(c.bid),'r'],[spark(c.hist)]]))});
   const s=E('div','scroll');s.append(t);d.append(s)}
- signaux();bilan();simu();ou()}
+ strat();bilan();simu();ou()}
 function ou(){const el=$('ou'),b=D.bilan,S=D.simulation,f=S.filter(x=>x.resultat),g=f.reduce((a,x)=>a+p100(x),0),n3=x=>x.toFixed(3).replace('.',',');
  const t=E('p');t.append(E('b','','Où en est la comparaison avec le marché. '));
  t.append(b.soldes?`Sur ${b.soldes} ville-jours soldés, l'erreur du moteur est de ${n3(b.moteur)} contre ${n3(b.marche)} pour le marché (bas = mieux)${b.soldes<30?', trop peu pour conclure':''}. `:'Aucun ville-jour soldé pour l\'instant. ');
- if(f.length)t.append(`La simulation a soldé ${f.length} positions, ${f.filter(x=>x.resultat==='gagné').length} gagnantes, pour ${dol(g)} fictifs.`);
+ if(f.length)t.append(`L'ancienne règle a soldé ${f.length} positions, ${f.filter(x=>x.resultat==='gagné').length} gagnantes, pour ${dol(g)} fictifs.`);
  el.replaceChildren(t)}
-function signaux(){const s=+$('seuil').value/100;$('sv').textContent=$('seuil').value;const L=[],J=[];
- D.villes.forEach(v=>v.jours.forEach(j=>j.contrats.forEach(c=>{const b=best(c);if(b&&b[1]>=s&&(c.volume||0)>=D.volume_min)(j.decalage?L:J).push([v,j,c,b])})));
- const el=$('signaux'),tab=X=>{X.sort((a,b)=>b[3][1]-a[3][1]);const t=tableau([['Ville'],['Jour'],['Contrat'],['Selon le moteur'],['Moteur','r'],['Prix','r'],['Écart net','r']]);t.className='ecarts';
-  X.forEach(([v,j,c,b])=>{const o=b[0]==='OUI';t.append(row(E('tr'),[[v.nom],[court(j.date)],[c.contrat],[E('span','sig',b[0]+' plus probable')],[pc(o?c.proba:1-c.proba),'r'],[pc(o?c.ask:1-c.bid),'r'],[pts(b[1]),'r']]))});return t};
- const ouvert=D.villes.some(v=>v.jours.some(j=>j.decalage&&j.contrats.length));el.replaceChildren(E('h3','','Demain et après-demain (suivis en simulation)'));
- el.append(L.length?tab(L):E('p','note',D.erreurs.prix?'Prix Kalshi momentanément indisponibles.':ouvert?'Aucun écart au-dessus du seuil.':"Ces marchés ouvrent dans l'après-midi, vers 16h heure de Paris. Les écarts s'afficheront dès les premiers prix."));
- if(J.length)el.append(E('h3','',"Aujourd'hui (pour information, non comptés)"),E('p','note',"Le marché voit les relevés de la journée, pas le moteur : un gros écart ici signale le plus souvent que le moteur se trompe."),tab(J))}
+function strat(){const R=D.strategie||[],P=R.filter(x=>x.cote),f=P.filter(x=>x.resultat),g=f.reduce((a,x)=>a+p100(x),0),el=$('strat');el.replaceChildren();const h=E('div','hero');
+ [[new Set(R.map(x=>x.ville+x.jour)).size,'ville-jours examinés'],[P.length,'positions prises'],[f.length?f.filter(x=>x.gain>0).length+' / '+f.length:'–','gagnées / soldées'],[f.length?dol(g):'–','gain ou perte fictif']].forEach(([a,b])=>{const q=E('div');q.append(E('div','n',a),E('div','k',b));h.append(q)});el.append(h);
+ if(!P.length){el.append(E('p','note',R.length?"Aucun écart d'au moins 12 points jusqu'ici : la règle n'a rien pris.":"Première décision un soir, à partir de 21h heure de Paris en hiver."));return}
+ const t=tableau([['Ville'],['Jour'],['Contrat'],['Côté'],['Prix','r'],['Résultat','r'],['100 contrats','r']]);t.className='ecarts';
+ P.slice().reverse().forEach(x=>t.append(row(E('tr'),[[x.ville.split(' (')[0]],[court(x.jour)],[x.contrat],[x.cote],[pc(+x.prix),'r'],[x.resultat?(x.gain>0?'gagné':'perdu'):'en cours','r'],[x.resultat?dol(p100(x)):'–','r']])));const s=E('div','scroll');s.append(t);el.append(s)}
 function bilan(){const b=D.bilan,el=$('bilan');el.replaceChildren();const h=E('div','hero'),f=x=>x.toFixed(3).replace('.',',');
  [[b.soldes,'ville-jours notés et soldés'],[b.soldes?f(b.moteur):'–','erreur du moteur'],[b.soldes?f(b.marche):'–','erreur du marché']].forEach(([a,k])=>{const q=E('div');q.append(E('div','n',a),E('div','k',k));h.append(q)});el.append(h);
  let t="Chaque soir pour le lendemain, toutes les probabilités du moteur et du marché sont notées en même temps, puis comparées au résultat officiel (score de Brier, plus bas = mieux). ";
@@ -146,7 +137,6 @@ async function maj(){try{const r=await fetch(SITE?'etat.json?'+Date.now():'/api/
   const err=Object.keys(D.erreurs),age=D.t_prix?Date.now()/1000-D.t_prix:null;$('dot').className='dot'+(err.length||age==null||age>(SITE?7200:90)?' off':'');
   $('etat').textContent=err.length?'source momentanément indisponible ('+err.join(', ')+') : dernières données reçues':!D.villes.length?'chargement des prévisions…':SITE?'relevés automatiques':'en direct';rendu()}
  catch(e){$('dot').className='dot off';$('etat').textContent='programme arrêté'}}
-$('seuil').oninput=()=>D&&signaux();
 setInterval(()=>{$('horloge').textContent=new Date().toLocaleTimeString('fr-FR');if(D&&D.t_prix)$('prochain').textContent=`prix il y a ${duree(Date.now()/1000-D.t_prix)} · prévisions ${D.t_prev?new Date(D.t_prev*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'–'}`},1000);
 maj();setInterval(maj,SITE?60000:10000);
 </script></body></html>

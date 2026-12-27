@@ -16,6 +16,12 @@ depuis le 21/12/2026, et les premiers résultats sont défavorables au moteur (t
 Ce projet reprend le cœur d'un ancien bot de paris météo, l'audite et le reconstruit proprement.
 Il ne contient aucun pari et n'envoie aucun ordre. Les prix de marché sont seulement lus.
 
+## Stratégie suivie en direct (depuis le 27/12/2026)
+
+Une seule stratégie prend désormais des positions fictives : cinq modèles (dont le NBM) recalés sur les relevés, mélangés
+au prix du marché, position si l'écart net atteint 12 points (`src/meilleure.py`). Elle vient du meilleur test sur les anciens
+prix (+19,5 %, IC 95 % −5,7 % à +45 % : pas démontré). Règles figées et critère de jugement : `results/strategie_direct.md`.
+
 ## Pourquoi reconstruire : l'audit de l'ancien backtest
 L'ancien backtest annonçait un avantage. Il était invalide :
 1. **Fuite de prévision.** L'API « historical forecast » renvoie, pour un jour donné, des runs publiés le jour

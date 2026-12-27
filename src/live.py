@@ -32,8 +32,10 @@ PORT = 8765
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2"
 JOURNAL = DATA / "journal_simulation.csv"
 COMPAR = DATA / "moteur_vs_marche.csv"
+STRATEGIE = Path(__file__).resolve().parents[1] / "track" / "strategie.csv"
 COLS_CMP = ["releve_utc", "ticker", "ville", "jour", "contrat", "proba_moteur", "prix_marche", "resultat"]
 ARRET_MIN = 100
+FIN_ANCIENNE = "2026-12-28"  # ancienne règle : plus de nouvelle position ensuite (results/strategie_direct.md)
 AVANT_H = 3  # comparaison notée à partir de 21h UTC la veille, une seule fois par ville et par jour
 COLS = ["vu_utc", "ticker", "ville", "jour", "contrat", "cote", "prix", "proba_moteur", "ecart", "resultat", "gain"]
 MOIS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
@@ -169,7 +171,7 @@ def snapshot():
             villes.append({"cle": key, "nom": f["nom"], "unite": f["unite"], "kalshi": bool(f["serie"]), "jours": jours,
                            "heure": f"{datetime.now(ZoneInfo(f['tz'])):%H:%M}"})
         return {"villes": villes, "t_prev": STATE["t_prev"], "t_prix": STATE["t_prix"], "seuil": SEUIL, "volume_min": VOLUME_MIN,
-                "erreurs": STATE["erreurs"], "calibration": calibration_date(), "simulation": read_csv(JOURNAL), "bilan": bilan(read_csv(COMPAR))}
+                "erreurs": STATE["erreurs"], "calibration": calibration_date(), "simulation": read_csv(JOURNAL), "strategie": read_csv(STRATEGIE), "bilan": bilan(read_csv(COMPAR))}
 
 
 def calibration_date():
@@ -206,7 +208,7 @@ def update_tracks():
                 continue
             for c in j["contrats"]:
                 s = signal(c["proba"], c["bid"], c["ask"])
-                if s and (c["volume"] or 0) >= VOLUME_MIN and c["ticker"] not in seen:
+                if f"{now:%Y-%m-%d}" < FIN_ANCIENNE and s and (c["volume"] or 0) >= VOLUME_MIN and c["ticker"] not in seen:
                     prix = c["ask"] if s["cote"] == "OUI" else 1 - c["bid"]
                     sig.append({"vu_utc": f"{now:%Y-%m-%d %H:%M}", "ticker": c["ticker"], "ville": v["nom"],
                                 "jour": j["date"], "contrat": c["contrat"], "cote": s["cote"], "prix": round(prix, 4),

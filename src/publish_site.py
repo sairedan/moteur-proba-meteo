@@ -11,6 +11,7 @@ from pathlib import Path
 import httpx
 
 import live
+import meilleure
 from config import DATA, RESULTS, ROOT
 
 TRACK, PUBLIC = ROOT / "track", ROOT / "public"
@@ -28,7 +29,8 @@ def main():
         setattr(live, name, dst)
     with httpx.Client(timeout=httpx.Timeout(60, connect=10)) as client:
         for name, step in (("prévisions", live.step_forecasts), ("relevés", live.step_observed),
-                           ("prix", live.step_markets), ("résultats", live.settle_tracks)):
+                           ("prix", live.step_markets), ("résultats", live.settle_tracks), ("stratégie", meilleure.noter),
+                           ("résultats stratégie", meilleure.solder)):
             try:
                 step(client)
             except Exception as e:  # une source en panne n'empêche pas de publier le reste
