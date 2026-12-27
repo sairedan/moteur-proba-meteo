@@ -26,3 +26,9 @@ Retenu : C3, seuil d'écart 12 points.
 ## Ce que ça veut dire
 Les ajouts (blend officiel NBM, HRRR, mélange avec le prix) rapprochent beaucoup le moteur du marché, mais ne le dépassent pas
 de façon démontrable à 23h UTC la veille. Le marché intègre déjà ces sources.
+
+## Correction (27/12)
+Le « HRRR » de ce test n'apporte pas de modèle supplémentaire : à 24 h, Open-Meteo renvoie les mêmes valeurs que
+`gfs_seamless`, déjà utilisé par le moteur (2184 heures sur 2184 identiques à New York, août à octobre 2026).
+Le candidat C2 compte donc 5 modèles distincts, GFS/HRRR pesant double. Seul le NBM est une source nouvelle.
+Le fait que le résultat change quand on retire ce doublon confirme qu'il est fragile.
