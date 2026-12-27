@@ -1,0 +1,76 @@
+{
+ "phase": "mise_au_point",
+ "mise_au_point": {
+  "C0": {
+   "k": 1.0,
+   "ville_jours": 199,
+   "brier_modele": 0.6662,
+   "brier_marche": 0.6459,
+   "positions": 310,
+   "reussite": 0.5,
+   "rendement": 0.0884
+  },
+  "C1": {
+   "k": 0.9,
+   "ville_jours": 199,
+   "brier_modele": 0.6452,
+   "brier_marche": 0.6459,
+   "positions": 250,
+   "reussite": 0.544,
+   "rendement": 0.1179
+  },
+  "C2": {
+   "k": 0.9,
+   "ville_jours": 199,
+   "brier_modele": 0.6327,
+   "brier_marche": 0.6459,
+   "positions": 303,
+   "reussite": 0.568,
+   "rendement": 0.1491
+  },
+  "C3": {
+   "base": "C2",
+   "k": 0.9,
+   "w": 0.6,
+   "ville_jours": 199,
+   "brier_modele": 0.6182,
+   "brier_marche": 0.6459,
+   "positions": 169,
+   "reussite": 0.615,
+   "rendement": 0.2066
+  }
+ },
+ "seuils": {
+  "0.05": {
+   "ville_jours": 199,
+   "brier_modele": 0.6182,
+   "brier_marche": 0.6459,
+   "positions": 282,
+   "reussite": 0.592,
+   "rendement": 0.1136
+  },
+  "0.08": {
+   "ville_jours": 199,
+   "brier_modele": 0.6182,
+   "brier_marche": 0.6459,
+   "positions": 169,
+   "reussite": 0.615,
+   "rendement": 0.2066
+  },
+  "0.12": {
+   "ville_jours": 199,
+   "brier_modele": 0.6182,
+   "brier_marche": 0.6459,
+   "positions": 91,
+   "reussite": 0.604,
+   "rendement": 0.3835
+  }
+ },
+ "retenu": {
+  "candidat": "C3",
+  "base": "C2",
+  "k": 0.9,
+  "w": 0.6,
+  "seuil": 0.12
+ }
+}
