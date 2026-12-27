@@ -1,0 +1,98 @@
+{
+ "mise_au_point": {
+  "J1": {
+   "ville_jours": 200,
+   "brier_modele": 0.5846,
+   "brier_marche": 0.2624,
+   "positions": 446,
+   "reussite": 0.108,
+   "rendement": -0.3403
+  },
+  "J2": {
+   "ville_jours": 200,
+   "brier_modele": 0.2624,
+   "brier_marche": 0.2624,
+   "positions": 0,
+   "reussite": null,
+   "rendement": null
+  }
+ },
+ "seuils": {
+  "0.05": {
+   "ville_jours": 200,
+   "brier_modele": 0.2624,
+   "brier_marche": 0.2624,
+   "positions": 8,
+   "reussite": 0.25,
+   "rendement": 0.4041
+  },
+  "0.08": {
+   "ville_jours": 200,
+   "brier_modele": 0.2624,
+   "brier_marche": 0.2624,
+   "positions": 0,
+   "reussite": null,
+   "rendement": null
+  },
+  "0.12": {
+   "ville_jours": 200,
+   "brier_modele": 0.2624,
+   "brier_marche": 0.2624,
+   "positions": 0,
+   "reussite": null,
+   "rendement": null
+  }
+ },
+ "retenu": {
+  "candidat": "J2",
+  "coef": {
+   "KDFW": [
+    2.7252663604194325,
+    0.43244333743643626,
+    1.7365235406496917
+   ],
+   "KMIA": [
+    1.1236157553216393,
+    0.3656410262073354,
+    1.1213057999048524
+   ],
+   "KNYC": [
+    1.9140387126898237,
+    0.3373896420956854,
+    1.626031475944516
+   ],
+   "KSEA": [
+    1.4830287506984148,
+    0.593479813227332,
+    1.8343053163774854
+   ]
+  },
+  "w": 0.0,
+  "seuil": 0.05
+ },
+ "test": {
+  "ville_jours": 299,
+  "brier_modele": 0.351,
+  "brier_marche": 0.351,
+  "positions": 0,
+  "reussite": null,
+  "rendement": null,
+  "ecart_brier_ic95": [
+   -0.0,
+   0.0
+  ]
+ },
+ "test_1_centime": {
+  "ville_jours": 299,
+  "brier_modele": 0.351,
+  "brier_marche": 0.351,
+  "positions": 0,
+  "reussite": null,
+  "rendement": null,
+  "ecart_brier_ic95": [
+   -0.0,
+   0.0
+  ]
+ },
+ "verdict": "pas d'avantage démontré"
+}
