@@ -76,3 +76,4 @@ vu_utc,ticker,ville,jour,contrat,cote,prix,proba_moteur,ecart,resultat,gain
 2026-12-27 15:17,KXHIGHMIA-26DEC28-B73.5,Miami (aéroport),2026-12-28,73 à 74 °F,NON,0.82,0.0537,0.1159,,
 2026-12-27 15:24,KXHIGHTDAL-26DEC28-B62.5,Dallas (DFW),2026-12-28,62 à 63 °F,NON,0.47,0.4129,0.0997,,
 2026-12-27 16:10,KXHIGHTSEA-26DEC28-T53,Seattle (SeaTac),2026-12-28,54 °F ou plus,NON,0.54,0.2489,0.1937,,
+2026-12-27 16:56,KXHIGHNY-26DEC28-B48.5,New York (Central Park),2026-12-28,48 à 49 °F,OUI,0.23,0.4031,0.1607,,
